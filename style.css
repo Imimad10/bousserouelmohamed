@@ -1016,11 +1016,34 @@ textarea.form-control {
     color: #0f172a;
 }
 
+.biz-card.theme-pharma-blue {
+    background: radial-gradient(circle at 85% 15%, rgba(42, 181, 125, 0.25), transparent 50%),
+                linear-gradient(135deg, #032539 0%, #064663 60%, #085e7d 100%);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #f8fafc;
+}
+
+.biz-card.theme-emerald-clean {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    border: 2px solid #10b981;
+    color: #0f172a;
+}
+
 .biz-card-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
+}
+
+.biz-card-logo {
+    height: 36px;
+    width: auto;
+    border-radius: 8px;
+    background: #ffffff;
+    padding: 3px 5px;
+    object-fit: contain;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
 .biz-card-company {
@@ -1030,12 +1053,17 @@ textarea.form-control {
     text-transform: uppercase;
 }
 
-.theme-dark .biz-card-company {
+.theme-dark .biz-card-company,
+.theme-pharma-blue .biz-card-company {
     color: #38bdf8;
 }
 
 .theme-light .biz-card-company {
     color: #0284c7;
+}
+
+.theme-emerald-clean .biz-card-company {
+    color: #047857;
 }
 
 .biz-card-tag {
@@ -1045,13 +1073,15 @@ textarea.form-control {
     border-radius: 999px;
 }
 
-.theme-dark .biz-card-tag {
+.theme-dark .biz-card-tag,
+.theme-pharma-blue .biz-card-tag {
     background: rgba(16, 185, 129, 0.16);
     color: #6ee7b7;
     border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
-.theme-light .biz-card-tag {
+.theme-light .biz-card-tag,
+.theme-emerald-clean .biz-card-tag {
     background: #ecfdf5;
     color: #047857;
     border: 1px solid #a7f3d0;
@@ -1069,11 +1099,13 @@ textarea.form-control {
     margin-top: 2px;
 }
 
-.theme-dark .biz-card-title {
-    color: #94a3b8;
+.theme-dark .biz-card-title,
+.theme-pharma-blue .biz-card-title {
+    color: #cbd5e1;
 }
 
-.theme-light .biz-card-title {
+.theme-light .biz-card-title,
+.theme-emerald-clean .biz-card-title {
     color: #475569;
 }
 
@@ -1084,12 +1116,34 @@ textarea.form-control {
     gap: 3px;
 }
 
-.theme-dark .biz-card-contacts {
-    color: #cbd5e1;
+.theme-dark .biz-card-contacts,
+.theme-pharma-blue .biz-card-contacts {
+    color: #e2e8f0;
 }
 
-.theme-light .biz-card-contacts {
+.theme-light .biz-card-contacts,
+.theme-emerald-clean .biz-card-contacts {
     color: #334155;
+}
+
+.field-toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    margin-bottom: 14px;
+    font-size: 0.82rem;
+}
+
+.field-toggle-grid label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    color: var(--text-secondary);
 }
 
 .biz-card-verso {

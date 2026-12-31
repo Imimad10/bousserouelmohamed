@@ -190,18 +190,18 @@
                         <div class="form-grid-2">
                             <div class="form-group">
                                 <label for="bcName">Nom</label>
-                                <input type="text" id="bcName" class="form-control" value="Mohamed Imad Bousserouel">
+                                <input type="text" id="bcName" class="form-control" value="Mohamed Imad Eddine Bousserouel">
                             </div>
                             <div class="form-group">
-                                <label for="bcTitle">Titre / Poste</label>
+                                <label for="bcTitle">Poste principal</label>
                                 <input type="text" id="bcTitle" class="form-control" value="Manager des Achats">
                             </div>
                         </div>
 
                         <div class="form-grid-2">
                             <div class="form-group">
-                                <label for="bcSubtitle">Sous-titre / Expertise</label>
-                                <input type="text" id="bcSubtitle" class="form-control" value="Docteur Vétérinaire · Logipharm & Supply Chain">
+                                <label for="bcSubtitle">Périmètre / Fonctions</label>
+                                <input type="text" id="bcSubtitle" class="form-control" value="Responsable de Stock · Réclamations Fournisseurs & Clients">
                             </div>
                             <div class="form-group">
                                 <label for="bcCompany">Établissement</label>
@@ -225,12 +225,18 @@
                             <input type="url" id="bcWebsite" class="form-control" value="https://bousserouelmohamed.netlify.app">
                         </div>
 
-                        <div class="switch-row">
-                            <span><strong>QR Code (Verso)</strong></span>
-                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                                <input type="checkbox" id="bcQrEnabled" checked>
-                                <span>Activé (ON)</span>
-                            </label>
+                        <div class="form-group">
+                            <label>Éléments à afficher sur la carte</label>
+                            <div class="field-toggle-grid">
+                                <label><input type="checkbox" id="showLogo" checked> Logo Darpharm</label>
+                                <label><input type="checkbox" id="showCompany" checked> Nom établissement</label>
+                                <label><input type="checkbox" id="showTitle" checked> Poste principal</label>
+                                <label><input type="checkbox" id="showSubtitle" checked> Stock &amp; Réclamations</label>
+                                <label><input type="checkbox" id="showPhone" checked> Téléphone</label>
+                                <label><input type="checkbox" id="showEmail" checked> Email</label>
+                                <label><input type="checkbox" id="showWebsite" checked> Site web</label>
+                                <label><input type="checkbox" id="bcQrEnabled" checked> QR Code (Verso)</label>
+                            </div>
                         </div>
 
                         <div class="form-grid-2">
@@ -242,10 +248,12 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="bcTheme">Thème de la carte</label>
+                                <label for="bcTheme">Thème de la carte (Pharma)</label>
                                 <select id="bcTheme" class="form-control">
                                     <option value="dark">Dark Glassmorphism (Digital)</option>
-                                    <option value="light">Version Claire (Impression Papier)</option>
+                                    <option value="pharma-blue">Bleu Darpharm Corporate (Digital / Print)</option>
+                                    <option value="light">Blanc Clinique (Impression Papier)</option>
+                                    <option value="emerald-clean">Émeraude &amp; Ivoire Pharma (Impression)</option>
                                 </select>
                             </div>
                         </div>
@@ -267,12 +275,12 @@
                             <div id="previewRecto" class="biz-card theme-dark">
                                 <div class="biz-card-top">
                                     <span class="biz-card-company" id="pvCompany">SARL DARPHARM</span>
-                                    <span class="biz-card-tag">CEPHAL PRO</span>
+                                    <img src="./assets/darpharm-logo.jpg" alt="Logo Darpharm" id="pvLogo" class="biz-card-logo">
                                 </div>
                                 <div>
-                                    <div class="biz-card-name" id="pvName">Mohamed Imad Bousserouel</div>
+                                    <div class="biz-card-name" id="pvName">Mohamed Imad Eddine Bousserouel</div>
                                     <div class="biz-card-title" id="pvTitle">Manager des Achats</div>
-                                    <div class="biz-card-title" id="pvSubtitle" style="font-size: 0.72rem; opacity: 0.85;">Docteur Vétérinaire · Logipharm & Supply Chain</div>
+                                    <div class="biz-card-title" id="pvSubtitle" style="font-size: 0.72rem; opacity: 0.88;">Responsable de Stock · Réclamations Fournisseurs &amp; Clients</div>
                                 </div>
                                 <div class="biz-card-contacts">
                                     <span id="pvPhone">📞 +213 656 43 83 60</span>
@@ -288,7 +296,10 @@
                                 <span id="previewQrLabel">QR : vCard (.vcf)</span>
                             </div>
                             <div id="previewVerso" class="biz-card biz-card-verso theme-dark">
-                                <div class="biz-card-company" id="pvVersoCompany">SARL DARPHARM</div>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <img src="./assets/darpharm-logo.jpg" alt="Logo Darpharm" id="pvVersoLogo" class="biz-card-logo" style="height:28px;">
+                                    <div class="biz-card-company" id="pvVersoCompany">SARL DARPHARM</div>
+                                </div>
                                 <div id="pvQrBox" class="qr-frame">
                                     <canvas id="pvQrCanvas" width="110" height="110"></canvas>
                                 </div>
@@ -727,13 +738,27 @@
         });
 
         // ------------------------------------------------------------------
-        // 4. CEPHAL BUSINESS CARD GENERATOR (LIVE PREVIEW + 300 DPI PNG/PDF)
+        // 4. CEPHAL / DARPHARM BUSINESS CARD GENERATOR (LIVE PREVIEW + 300 DPI PNG/PDF)
         // ------------------------------------------------------------------
-        const bcInputs = ["bcName", "bcTitle", "bcSubtitle", "bcCompany", "bcPhone", "bcEmail", "bcWebsite", "bcQrEnabled", "bcQrMode", "bcTheme"];
+        const bcInputs = [
+            "bcName", "bcTitle", "bcSubtitle", "bcCompany", "bcPhone", "bcEmail", "bcWebsite",
+            "showLogo", "showCompany", "showTitle", "showSubtitle", "showPhone", "showEmail", "showWebsite",
+            "bcQrEnabled", "bcQrMode", "bcTheme"
+        ];
+
+        const darpharmLogoImg = new Image();
+        darpharmLogoImg.src = "./assets/darpharm-logo.jpg";
+
+        const THEME_LABELS = {
+            "dark": "Dark Glassmorphism",
+            "pharma-blue": "Bleu Darpharm Corporate",
+            "light": "Blanc Clinique (Print)",
+            "emerald-clean": "Émeraude & Ivoire Pharma"
+        };
 
         function syncCardFromProfile(d) {
             if (!d) return;
-            document.getElementById("bcName").value = d.name || "Mohamed Imad Bousserouel";
+            document.getElementById("bcName").value = d.name || "Mohamed Imad Eddine Bousserouel";
             document.getElementById("bcCompany").value = d.company || "SARL Darpharm";
             document.getElementById("bcPhone").value = d.phone || "+213 656 43 83 60";
             document.getElementById("bcEmail").value = d.email || "imadbousserouel@gmail.com";
@@ -750,6 +775,13 @@
                 phone: document.getElementById("bcPhone").value.trim(),
                 email: document.getElementById("bcEmail").value.trim(),
                 website: document.getElementById("bcWebsite").value.trim(),
+                showLogo: document.getElementById("showLogo").checked,
+                showCompany: document.getElementById("showCompany").checked,
+                showTitle: document.getElementById("showTitle").checked,
+                showSubtitle: document.getElementById("showSubtitle").checked,
+                showPhone: document.getElementById("showPhone").checked,
+                showEmail: document.getElementById("showEmail").checked,
+                showWebsite: document.getElementById("showWebsite").checked,
                 qrEnabled: document.getElementById("bcQrEnabled").checked,
                 qrMode: document.getElementById("bcQrMode").value,
                 theme: document.getElementById("bcTheme").value
@@ -805,20 +837,42 @@
             const s = getCardState();
             const recto = document.getElementById("previewRecto");
             const verso = document.getElementById("previewVerso");
-            const isDark = s.theme === "dark";
 
-            recto.className = `biz-card ${isDark ? "theme-dark" : "theme-light"}`;
-            verso.className = `biz-card biz-card-verso ${isDark ? "theme-dark" : "theme-light"}`;
+            recto.className = `biz-card theme-${s.theme}`;
+            verso.className = `biz-card biz-card-verso theme-${s.theme}`;
 
-            document.getElementById("previewThemeLabel").textContent = isDark ? "Dark Glassmorphism" : "Claire (Impression)";
-            document.getElementById("pvCompany").textContent = s.company.toUpperCase();
-            document.getElementById("pvVersoCompany").textContent = s.company.toUpperCase();
+            document.getElementById("previewThemeLabel").textContent = THEME_LABELS[s.theme] || s.theme;
+
+            const pvCompany = document.getElementById("pvCompany");
+            const pvVersoCompany = document.getElementById("pvVersoCompany");
+            const pvLogo = document.getElementById("pvLogo");
+            const pvVersoLogo = document.getElementById("pvVersoLogo");
+            const pvTitle = document.getElementById("pvTitle");
+            const pvSubtitle = document.getElementById("pvSubtitle");
+            const pvPhone = document.getElementById("pvPhone");
+            const pvEmail = document.getElementById("pvEmail");
+            const pvWebsite = document.getElementById("pvWebsite");
+
+            pvCompany.textContent = s.company.toUpperCase();
+            pvVersoCompany.textContent = s.company.toUpperCase();
+            pvCompany.style.display = s.showCompany ? "" : "none";
+            pvVersoCompany.style.display = s.showCompany ? "" : "none";
+
+            pvLogo.style.display = s.showLogo ? "" : "none";
+            pvVersoLogo.style.display = s.showLogo ? "" : "none";
+
             document.getElementById("pvName").textContent = s.name;
-            document.getElementById("pvTitle").textContent = s.title;
-            document.getElementById("pvSubtitle").textContent = s.subtitle;
-            document.getElementById("pvPhone").textContent = `📞 ${s.phone}`;
-            document.getElementById("pvEmail").textContent = `✉️ ${s.email}`;
-            document.getElementById("pvWebsite").textContent = `🌐 ${s.website}`;
+            pvTitle.textContent = s.title;
+            pvTitle.style.display = s.showTitle ? "" : "none";
+            pvSubtitle.textContent = s.subtitle;
+            pvSubtitle.style.display = s.showSubtitle ? "" : "none";
+
+            pvPhone.textContent = `📞 ${s.phone}`;
+            pvPhone.style.display = s.showPhone ? "" : "none";
+            pvEmail.textContent = `✉️ ${s.email}`;
+            pvEmail.style.display = s.showEmail ? "" : "none";
+            pvWebsite.textContent = `🌐 ${s.website}`;
+            pvWebsite.style.display = s.showWebsite ? "" : "none";
 
             const qrBox = document.getElementById("pvQrBox");
             const qrCaption = document.getElementById("pvQrCaption");
@@ -845,10 +899,24 @@
             el.addEventListener("change", updateCardPreview);
         });
 
+        function drawRoundedLogo(ctx, x, y, h) {
+            if (!darpharmLogoImg.complete || !darpharmLogoImg.naturalWidth) return;
+            const ratio = darpharmLogoImg.naturalWidth / darpharmLogoImg.naturalHeight;
+            const w = h * ratio;
+            const pad = 8;
+            ctx.save();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.roundRect(x - pad, y - pad, w + pad * 2, h + pad * 2, 14);
+            ctx.fill();
+            ctx.drawImage(darpharmLogoImg, x, y, w, h);
+            ctx.restore();
+        }
+
         // High-DPI 300 DPI Renderer (85x55 mm -> 1004 x 650 px)
         function renderCardHighRes(side) {
             const s = getCardState();
-            const isDark = s.theme === "dark";
+            const isDarkBg = s.theme === "dark" || s.theme === "pharma-blue";
             const W = 1004;
             const H = 650;
             const canvas = document.createElement("canvas");
@@ -856,8 +924,8 @@
             canvas.height = H;
             const ctx = canvas.getContext("2d");
 
-            // Background
-            if (isDark) {
+            // Background by Theme
+            if (s.theme === "dark") {
                 const bg = ctx.createLinearGradient(0, 0, W, H);
                 bg.addColorStop(0, "#060b18");
                 bg.addColorStop(1, "#0f172a");
@@ -879,7 +947,33 @@
                 ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
                 ctx.lineWidth = 4;
                 ctx.strokeRect(2, 2, W - 4, H - 4);
+            } else if (s.theme === "pharma-blue") {
+                const bg = ctx.createLinearGradient(0, 0, W, H);
+                bg.addColorStop(0, "#032539");
+                bg.addColorStop(0.6, "#064663");
+                bg.addColorStop(1, "#085e7d");
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const g1 = ctx.createRadialGradient(850, 100, 10, 850, 100, 360);
+                g1.addColorStop(0, "rgba(42, 181, 125, 0.28)");
+                g1.addColorStop(1, "transparent");
+                ctx.fillStyle = g1;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = "#2ab57d";
+                ctx.fillRect(0, H - 12, W, 12);
+            } else if (s.theme === "emerald-clean") {
+                const bg = ctx.createLinearGradient(0, 0, W, H);
+                bg.addColorStop(0, "#ffffff");
+                bg.addColorStop(1, "#f0fdf4");
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = "#10b981";
+                ctx.lineWidth = 10;
+                ctx.strokeRect(5, 5, W - 10, H - 10);
             } else {
+                // light
                 ctx.fillStyle = "#ffffff";
                 ctx.fillRect(0, 0, W, H);
                 ctx.fillStyle = "#0284c7";
@@ -888,33 +982,39 @@
                 ctx.fillRect(0, H - 10, W, 10);
             }
 
+            const accentColor = isDarkBg ? "#38bdf8" : (s.theme === "emerald-clean" ? "#047857" : "#0284c7");
+
             if (side === "recto") {
-                // Header
-                ctx.fillStyle = isDark ? "#38bdf8" : "#0284c7";
-                ctx.font = "800 26px Inter, sans-serif";
-                ctx.fillText(s.company.toUpperCase(), 64, 88);
+                if (s.showCompany) {
+                    ctx.fillStyle = accentColor;
+                    ctx.font = "800 26px Inter, sans-serif";
+                    ctx.fillText(s.company.toUpperCase(), 64, 92);
+                }
 
-                ctx.fillStyle = isDark ? "#6ee7b7" : "#047857";
-                ctx.font = "700 20px Inter, sans-serif";
-                ctx.textAlign = "right";
-                ctx.fillText("CEPHAL PRO", W - 64, 86);
-                ctx.textAlign = "left";
+                if (s.showLogo) {
+                    drawRoundedLogo(ctx, W - 150, 52, 76);
+                }
 
-                // Name & Title
-                ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
-                ctx.font = "800 44px Inter, sans-serif";
-                ctx.fillText(s.name, 64, 240);
+                // Name & Titles
+                ctx.fillStyle = isDarkBg ? "#f8fafc" : "#0f172a";
+                ctx.font = "800 42px Inter, sans-serif";
+                ctx.fillText(s.name, 64, 238);
 
-                ctx.fillStyle = isDark ? "#94a3b8" : "#334155";
-                ctx.font = "600 30px Inter, sans-serif";
-                ctx.fillText(s.title, 64, 294);
-
-                ctx.fillStyle = isDark ? "#cbd5e1" : "#64748b";
-                ctx.font = "500 22px Inter, sans-serif";
-                ctx.fillText(s.subtitle, 64, 336);
+                let yCursor = 290;
+                if (s.showTitle) {
+                    ctx.fillStyle = isDarkBg ? "#cbd5e1" : "#334155";
+                    ctx.font = "600 29px Inter, sans-serif";
+                    ctx.fillText(s.title, 64, yCursor);
+                    yCursor += 44;
+                }
+                if (s.showSubtitle) {
+                    ctx.fillStyle = isDarkBg ? "#94a3b8" : "#64748b";
+                    ctx.font = "500 21px Inter, sans-serif";
+                    ctx.fillText(s.subtitle, 64, yCursor);
+                }
 
                 // Divider
-                ctx.strokeStyle = isDark ? "rgba(255,255,255,0.12)" : "#e2e8f0";
+                ctx.strokeStyle = isDarkBg ? "rgba(255,255,255,0.14)" : "#e2e8f0";
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.moveTo(64, 415);
@@ -922,49 +1022,55 @@
                 ctx.stroke();
 
                 // Contacts
-                ctx.fillStyle = isDark ? "#e2e8f0" : "#1e293b";
+                ctx.fillStyle = isDarkBg ? "#e2e8f0" : "#1e293b";
                 ctx.font = "500 24px Inter, sans-serif";
-                ctx.fillText(`Tél : ${s.phone}`, 64, 470);
-                ctx.fillText(`Email : ${s.email}`, 64, 515);
-                ctx.fillText(`Web : ${s.website}`, 64, 560);
+                let cy = 468;
+                if (s.showPhone) { ctx.fillText(`Tél : ${s.phone}`, 64, cy); cy += 44; }
+                if (s.showEmail) { ctx.fillText(`Email : ${s.email}`, 64, cy); cy += 44; }
+                if (s.showWebsite) { ctx.fillText(`Web : ${s.website}`, 64, cy); }
             } else {
                 // Verso
                 ctx.textAlign = "center";
-                ctx.fillStyle = isDark ? "#38bdf8" : "#0284c7";
-                ctx.font = "800 30px Inter, sans-serif";
-                ctx.fillText(s.company.toUpperCase(), W / 2, 110);
+                if (s.showLogo) {
+                    drawRoundedLogo(ctx, W / 2 - 34, 52, 62);
+                }
+                if (s.showCompany) {
+                    ctx.fillStyle = accentColor;
+                    ctx.font = "800 28px Inter, sans-serif";
+                    ctx.fillText(s.company.toUpperCase(), W / 2, s.showLogo ? 156 : 112);
+                }
 
                 if (s.qrEnabled) {
-                    const qrSize = 290;
+                    const qrSize = 275;
                     const qrCanvas = document.createElement("canvas");
                     drawQrToCanvas(qrCanvas, buildQrPayload(s), qrSize);
-                    const boxPad = 18;
+                    const boxPad = 16;
                     const bx = (W - (qrSize + boxPad * 2)) / 2;
-                    const by = 150;
+                    const by = 185;
 
                     ctx.fillStyle = "#ffffff";
                     ctx.fillRect(bx, by, qrSize + boxPad * 2, qrSize + boxPad * 2);
-                    if (!isDark) {
+                    if (!isDarkBg) {
                         ctx.strokeStyle = "#cbd5e1";
                         ctx.lineWidth = 3;
                         ctx.strokeRect(bx, by, qrSize + boxPad * 2, qrSize + boxPad * 2);
                     }
                     ctx.drawImage(qrCanvas, bx + boxPad, by + boxPad);
 
-                    ctx.fillStyle = isDark ? "#cbd5e1" : "#334155";
-                    ctx.font = "600 24px Inter, sans-serif";
+                    ctx.fillStyle = isDarkBg ? "#cbd5e1" : "#334155";
+                    ctx.font = "600 23px Inter, sans-serif";
                     ctx.fillText(
                         s.qrMode === "vcard" ? "Scannez pour ajouter aux contacts (.vcf)" : "Scannez pour visiter le portfolio",
                         W / 2,
-                        535
+                        545
                     );
                 } else {
-                    ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
+                    ctx.fillStyle = isDarkBg ? "#f8fafc" : "#0f172a";
                     ctx.font = "700 36px Inter, sans-serif";
-                    ctx.fillText(s.name, W / 2, 300);
-                    ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
+                    ctx.fillText(s.name, W / 2, 315);
+                    ctx.fillStyle = isDarkBg ? "#94a3b8" : "#475569";
                     ctx.font = "500 26px Inter, sans-serif";
-                    ctx.fillText(s.website || s.email, W / 2, 355);
+                    ctx.fillText(s.website || s.email, W / 2, 370);
                 }
                 ctx.textAlign = "left";
             }
