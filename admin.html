@@ -169,7 +169,12 @@
                 </div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px;">
-                    <h3>Projets & Réalisations</h3>
+                    <h3>Liens &amp; Réseaux (Activer / Désactiver)</h3>
+                </div>
+                <div id="socialsEditorList" class="field-toggle-grid" style="margin-bottom: 22px;"></div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px;">
+                    <h3>Projets &amp; Réalisations (Activer / Désactiver)</h3>
                     <button type="button" id="addProjectBtn" class="btn-outline">+ Ajouter un projet</button>
                 </div>
                 <div id="projectsEditorList"></div>
@@ -248,14 +253,36 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="bcTheme">Thème de la carte (Pharma)</label>
+                                <label for="bcTheme">Thème de la carte (20 modèles)</label>
                                 <select id="bcTheme" class="form-control">
-                                    <option value="darpharm-dark">Darpharm Distribution Dark (Signature)</option>
-                                    <option value="darpharm-light">Darpharm Distribution Print (Blanc)</option>
-                                    <option value="dark">Dark Glassmorphism (Digital)</option>
-                                    <option value="pharma-blue">Bleu Darpharm Corporate (Digital / Print)</option>
-                                    <option value="light">Blanc Clinique (Impression Papier)</option>
-                                    <option value="emerald-clean">Émeraude &amp; Ivoire Pharma (Impression)</option>
+                                    <optgroup label="Darpharm Signature">
+                                        <option value="darpharm-dark">Darpharm Distribution Dark (Signature)</option>
+                                        <option value="darpharm-light">Darpharm Distribution Print (Blanc)</option>
+                                        <option value="pharma-blue">Bleu Darpharm Corporate</option>
+                                        <option value="emerald-clean">Émeraude &amp; Ivoire Pharma</option>
+                                    </optgroup>
+                                    <optgroup label="Luxe &amp; Prestige (Magnific)">
+                                        <option value="luxe-gold-noir">Noir Mat &amp; Or (Luxe Minimaliste)</option>
+                                        <option value="luxe-ivory-gold">Ivoire &amp; Or (Édition Prestige)</option>
+                                        <option value="emerald-velvet">Velours Émeraude &amp; Or Rose</option>
+                                        <option value="royal-navy">Bleu Royal &amp; Cuivre</option>
+                                        <option value="executive-slate">Ardoise Executive &amp; Ligne Dorée</option>
+                                    </optgroup>
+                                    <optgroup label="Géométrique &amp; Moderne">
+                                        <option value="geometric-cyan">Géométrique Cyan &amp; Ardoise</option>
+                                        <option value="split-diagonal">Bicolore Diagonal Moderne</option>
+                                        <option value="clean-frame">Cadre Fin Géométrique (Blanc)</option>
+                                        <option value="minimal-mono">Monochrome Épuré (Typo Suisse)</option>
+                                        <option value="medical-mint">Menthe Médicale &amp; Anthracite</option>
+                                    </optgroup>
+                                    <optgroup label="Digital &amp; Tech">
+                                        <option value="dark">Dark Glassmorphism (Digital)</option>
+                                        <option value="light">Blanc Clinique (Impression Papier)</option>
+                                        <option value="midnight-silver">Bleu Nuit &amp; Argent Brossé</option>
+                                        <option value="carbon-tech">Carbone Tech &amp; Néon Cyan</option>
+                                        <option value="gradient-aurora">Aurore Boréale Glass</option>
+                                        <option value="obsidian-emerald">Obsidienne &amp; Vert Émeraude</option>
+                                    </optgroup>
                                 </select>
                             </div>
                         </div>
@@ -593,7 +620,19 @@
             document.getElementById("edLinkedin").value = d.linkedin || "";
             document.getElementById("edBioFr").value = d.bioFr || "";
             document.getElementById("edBioEn").value = d.bioEn || "";
+            renderSocialsEditor(d.socials || []);
             renderProjectsEditor(d.projects || []);
+        }
+
+        function renderSocialsEditor(socials) {
+            const box = document.getElementById("socialsEditorList");
+            if (!box) return;
+            box.innerHTML = "";
+            socials.forEach((s, idx) => {
+                const lbl = document.createElement("label");
+                lbl.innerHTML = `<input type="checkbox" class="social-enabled" data-social-idx="${idx}" ${s.enabled !== false ? "checked" : ""}> ${s.label}`;
+                box.appendChild(lbl);
+            });
         }
 
         function renderProjectsEditor(projects) {
@@ -603,8 +642,14 @@
                 const item = document.createElement("div");
                 item.className = "project-editor-card";
                 item.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <strong>Projet #${idx + 1}</strong>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <strong>Projet #${idx + 1}</strong>
+                            <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer; color:var(--accent-emerald);">
+                                <input type="checkbox" class="proj-enabled" ${p.enabled !== false ? "checked" : ""}>
+                                <span>Activé sur le portfolio</span>
+                            </label>
+                        </div>
                         <button type="button" class="btn-danger" data-remove-idx="${idx}">Supprimer</button>
                     </div>
                     <div class="form-grid-2">
@@ -613,7 +658,8 @@
                             <select class="form-control proj-cat">
                                 <option value="supply" ${p.category === "supply" ? "selected" : ""}>Supply Chain & ERP</option>
                                 <option value="python" ${p.category === "python" ? "selected" : ""}>Python & Data</option>
-                                <option value="web" ${p.category === "web" ? "selected" : ""}>Web & Design</option>
+                                <option value="web" ${p.category === "web" ? "selected" : ""}>Web & Plateformes</option>
+                                <option value="creative" ${p.category === "creative" ? "selected" : ""}>Design Adobe & IA</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -650,6 +696,7 @@
             currentProfile.projects = currentProfile.projects || [];
             currentProfile.projects.push({
                 id: "proj-" + Date.now(),
+                enabled: true,
                 category: "supply",
                 badgeFr: "Nouveau Projet",
                 badgeEn: "New Project",
@@ -663,6 +710,11 @@
         });
 
         function collectProfileFromForm() {
+            const socials = (currentProfile.socials || []).map((s, i) => {
+                const cb = document.querySelector(`.social-enabled[data-social-idx="${i}"]`);
+                return { ...s, enabled: cb ? cb.checked : true };
+            });
+
             const projCards = document.querySelectorAll(".project-editor-card");
             const projects = Array.from(projCards).map((card, i) => {
                 const existing = (currentProfile.projects && currentProfile.projects[i]) || {};
@@ -672,6 +724,7 @@
                 return {
                     ...existing,
                     id: existing.id || `proj-${i + 1}`,
+                    enabled: card.querySelector(".proj-enabled").checked,
                     category: card.querySelector(".proj-cat").value,
                     badgeFr,
                     badgeEn: existing.badgeEn || badgeFr,
@@ -685,6 +738,7 @@
 
             return {
                 ...currentProfile,
+                socials,
                 name: document.getElementById("edName").value.trim(),
                 shortName: document.getElementById("edShortName").value.trim(),
                 roleFr: document.getElementById("edRoleFr").value.trim(),
@@ -761,7 +815,44 @@
             "dark": "Dark Glassmorphism",
             "pharma-blue": "Bleu Darpharm Corporate",
             "light": "Blanc Clinique (Print)",
-            "emerald-clean": "Émeraude & Ivoire Pharma"
+            "emerald-clean": "Émeraude & Ivoire Pharma",
+            "luxe-gold-noir": "Noir Mat & Or",
+            "luxe-ivory-gold": "Ivoire & Or Prestige",
+            "midnight-silver": "Bleu Nuit & Argent",
+            "geometric-cyan": "Géométrique Cyan & Ardoise",
+            "minimal-mono": "Monochrome Épuré",
+            "split-diagonal": "Bicolore Diagonal Moderne",
+            "emerald-velvet": "Velours Émeraude & Or Rose",
+            "carbon-tech": "Carbone Tech & Néon Cyan",
+            "royal-navy": "Bleu Royal & Cuivre",
+            "clean-frame": "Cadre Fin Géométrique",
+            "gradient-aurora": "Aurore Boréale Glass",
+            "medical-mint": "Menthe Médicale",
+            "executive-slate": "Ardoise Executive",
+            "obsidian-emerald": "Obsidienne & Émeraude"
+        };
+
+        const THEME_SPECS = {
+            "darpharm-dark":    { dark: true,  bg1: "#040b12", bg2: "#091826", accent: "#38bdf8", border: "rgba(0,149,182,0.55)", watermark: true },
+            "darpharm-light":   { dark: false, bg1: "#ffffff", bg2: "#f4fbfd", accent: "#0095b6", border: "#0095b6", bottomBar: "#2ab57d", watermark: true },
+            "dark":             { dark: true,  bg1: "#060b18", bg2: "#0f172a", accent: "#38bdf8", border: "rgba(56,189,248,0.4)" },
+            "pharma-blue":      { dark: true,  bg1: "#032539", bg2: "#085e7d", accent: "#38bdf8", bottomBar: "#2ab57d" },
+            "light":            { dark: false, bg1: "#ffffff", bg2: "#f8fafc", accent: "#0284c7", topBar: "#0284c7", bottomBar: "#10b981" },
+            "emerald-clean":    { dark: false, bg1: "#ffffff", bg2: "#f0fdf4", accent: "#047857", border: "#10b981", borderWidth: 10 },
+            "luxe-gold-noir":   { dark: true,  bg1: "#0b0b0d", bg2: "#17171c", accent: "#d4af37", border: "#d4af37" },
+            "luxe-ivory-gold":  { dark: false, bg1: "#fcfaf5", bg2: "#f5efe0", accent: "#b8860b", border: "#b8860b" },
+            "midnight-silver":  { dark: true,  bg1: "#0a1026", bg2: "#1a2744", accent: "#38bdf8", border: "#94a3b8" },
+            "geometric-cyan":   { dark: true,  bg1: "#0f172a", bg2: "#0f172a", accent: "#38bdf8", border: "#38bdf8", diagColor: "#0284c7" },
+            "minimal-mono":     { dark: false, bg1: "#ffffff", bg2: "#ffffff", accent: "#0f172a", border: "#0f172a", borderWidth: 6 },
+            "split-diagonal":   { dark: true,  bg1: "#042f4b", bg2: "#042f4b", accent: "#34d399", border: "#34d399", diagColor: "#065f46" },
+            "emerald-velvet":   { dark: true,  bg1: "#052e23", bg2: "#064e3b", accent: "#e5b887", border: "#e5b887" },
+            "carbon-tech":      { dark: true,  bg1: "#090d16", bg2: "#0f172a", accent: "#22d3ee", border: "#22d3ee" },
+            "royal-navy":       { dark: true,  bg1: "#0c1b33", bg2: "#162d50", accent: "#d97706", topBar: "#d97706", bottomBar: "#d97706" },
+            "clean-frame":      { dark: false, bg1: "#ffffff", bg2: "#ffffff", accent: "#0284c7", innerFrame: "#0284c7" },
+            "gradient-aurora":  { dark: true,  bg1: "#1e1b4b", bg2: "#0369a1", accent: "#6ee7b7", border: "rgba(255,255,255,0.25)" },
+            "medical-mint":     { dark: false, bg1: "#ecfdf5", bg2: "#d1fae5", accent: "#059669", leftBar: "#059669" },
+            "executive-slate":  { dark: true,  bg1: "#1e293b", bg2: "#334155", accent: "#f59e0b", bottomBar: "#f59e0b" },
+            "obsidian-emerald": { dark: true,  bg1: "#050507", bg2: "#0a1f18", accent: "#10b981", border: "#10b981" }
         };
 
         function syncCardFromProfile(d) {
@@ -927,7 +1018,8 @@
         // High-DPI 300 DPI Renderer (85x55 mm -> 1004 x 650 px)
         function renderCardHighRes(side) {
             const s = getCardState();
-            const isDarkBg = s.theme === "dark" || s.theme === "pharma-blue" || s.theme === "darpharm-dark";
+            const spec = THEME_SPECS[s.theme] || THEME_SPECS["darpharm-dark"];
+            const isDarkBg = spec.dark;
             const W = 1004;
             const H = 650;
             const canvas = document.createElement("canvas");
@@ -935,101 +1027,50 @@
             canvas.height = H;
             const ctx = canvas.getContext("2d");
 
-            // Background by Theme
-            if (s.theme === "darpharm-dark") {
-                const bg = ctx.createLinearGradient(0, 0, W, H);
-                bg.addColorStop(0, "#040b12");
-                bg.addColorStop(1, "#091826");
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, spec.bg1);
+            bg.addColorStop(1, spec.bg2);
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
 
-                const g1 = ctx.createRadialGradient(880, 530, 10, 880, 530, 380);
-                g1.addColorStop(0, "rgba(0, 149, 182, 0.24)");
-                g1.addColorStop(1, "transparent");
-                ctx.fillStyle = g1;
-                ctx.fillRect(0, 0, W, H);
-
-                const g2 = ctx.createRadialGradient(120, 100, 10, 120, 100, 340);
-                g2.addColorStop(0, "rgba(42, 181, 125, 0.18)");
-                g2.addColorStop(1, "transparent");
-                ctx.fillStyle = g2;
-                ctx.fillRect(0, 0, W, H);
-
-                ctx.strokeStyle = "rgba(0, 149, 182, 0.55)";
+            if (spec.diagColor) {
+                ctx.fillStyle = spec.diagColor;
+                ctx.beginPath();
+                ctx.moveTo(W * 0.56, 0);
+                ctx.lineTo(W, 0);
+                ctx.lineTo(W, H);
+                ctx.lineTo(W * 0.42, H);
+                ctx.closePath();
+                ctx.fill();
+            }
+            if (spec.border) {
+                ctx.strokeStyle = spec.border;
+                ctx.lineWidth = spec.borderWidth || 4;
+                const half = ctx.lineWidth / 2;
+                ctx.strokeRect(half, half, W - ctx.lineWidth, H - ctx.lineWidth);
+            }
+            if (spec.innerFrame) {
+                ctx.strokeStyle = spec.innerFrame;
                 ctx.lineWidth = 4;
-                ctx.strokeRect(2, 2, W - 4, H - 4);
-                drawWatermarkIcon(ctx, W, H);
-            } else if (s.theme === "darpharm-light") {
-                const bg = ctx.createLinearGradient(0, 0, W, H);
-                bg.addColorStop(0, "#ffffff");
-                bg.addColorStop(1, "#f4fbfd");
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
-
-                ctx.strokeStyle = "#0095b6";
-                ctx.lineWidth = 4;
-                ctx.strokeRect(2, 2, W - 4, H - 4);
-                ctx.fillStyle = "#2ab57d";
-                ctx.fillRect(0, H - 14, W, 14);
-                drawWatermarkIcon(ctx, W, H);
-            } else if (s.theme === "dark") {
-                const bg = ctx.createLinearGradient(0, 0, W, H);
-                bg.addColorStop(0, "#060b18");
-                bg.addColorStop(1, "#0f172a");
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
-
-                const g1 = ctx.createRadialGradient(140, 120, 10, 140, 120, 380);
-                g1.addColorStop(0, "rgba(56, 189, 248, 0.25)");
-                g1.addColorStop(1, "transparent");
-                ctx.fillStyle = g1;
-                ctx.fillRect(0, 0, W, H);
-
-                const g2 = ctx.createRadialGradient(880, 540, 10, 880, 540, 360);
-                g2.addColorStop(0, "rgba(16, 185, 129, 0.22)");
-                g2.addColorStop(1, "transparent");
-                ctx.fillStyle = g2;
-                ctx.fillRect(0, 0, W, H);
-
-                ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
-                ctx.lineWidth = 4;
-                ctx.strokeRect(2, 2, W - 4, H - 4);
-            } else if (s.theme === "pharma-blue") {
-                const bg = ctx.createLinearGradient(0, 0, W, H);
-                bg.addColorStop(0, "#032539");
-                bg.addColorStop(0.6, "#064663");
-                bg.addColorStop(1, "#085e7d");
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
-
-                const g1 = ctx.createRadialGradient(850, 100, 10, 850, 100, 360);
-                g1.addColorStop(0, "rgba(42, 181, 125, 0.28)");
-                g1.addColorStop(1, "transparent");
-                ctx.fillStyle = g1;
-                ctx.fillRect(0, 0, W, H);
-
-                ctx.fillStyle = "#2ab57d";
-                ctx.fillRect(0, H - 12, W, 12);
-            } else if (s.theme === "emerald-clean") {
-                const bg = ctx.createLinearGradient(0, 0, W, H);
-                bg.addColorStop(0, "#ffffff");
-                bg.addColorStop(1, "#f0fdf4");
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
-                ctx.strokeStyle = "#10b981";
-                ctx.lineWidth = 10;
-                ctx.strokeRect(5, 5, W - 10, H - 10);
-            } else {
-                // light
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(0, 0, W, H);
-                ctx.fillStyle = "#0284c7";
+                ctx.strokeRect(24, 24, W - 48, H - 48);
+            }
+            if (spec.topBar) {
+                ctx.fillStyle = spec.topBar;
                 ctx.fillRect(0, 0, W, 12);
-                ctx.fillStyle = "#10b981";
-                ctx.fillRect(0, H - 10, W, 10);
+            }
+            if (spec.bottomBar) {
+                ctx.fillStyle = spec.bottomBar;
+                ctx.fillRect(0, H - 14, W, 14);
+            }
+            if (spec.leftBar) {
+                ctx.fillStyle = spec.leftBar;
+                ctx.fillRect(0, 0, 22, H);
+            }
+            if (spec.watermark) {
+                drawWatermarkIcon(ctx, W, H);
             }
 
-            const accentColor = isDarkBg ? "#38bdf8" : (s.theme === "emerald-clean" ? "#047857" : "#0284c7");
+            const accentColor = spec.accent;
 
             if (side === "recto") {
                 if (s.showCompany) {

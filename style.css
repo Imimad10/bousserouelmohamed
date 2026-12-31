@@ -1044,6 +1044,125 @@ textarea.form-control {
     color: #0f172a;
 }
 
+/* 14 Additional Magnific-inspired Luxury, Geometric & Corporate Themes */
+.biz-card.theme-luxe-gold-noir {
+    background: linear-gradient(135deg, #0b0b0d 0%, #17171c 100%);
+    border: 1.5px solid #d4af37;
+    color: #fafaf9;
+}
+.biz-card.theme-luxe-ivory-gold {
+    background: linear-gradient(135deg, #fcfaf5 0%, #f5efe0 100%);
+    border: 1.5px solid #b8860b;
+    color: #1c1917;
+}
+.biz-card.theme-midnight-silver {
+    background: linear-gradient(135deg, #0a1026 0%, #1a2744 100%);
+    border: 1px solid #94a3b8;
+    color: #f8fafc;
+}
+.biz-card.theme-geometric-cyan {
+    background: linear-gradient(125deg, #0f172a 0%, #0f172a 65%, #0284c7 65.5%, #0369a1 100%);
+    border: 1px solid #38bdf8;
+    color: #f8fafc;
+}
+.biz-card.theme-minimal-mono {
+    background: #ffffff;
+    border: 2px solid #0f172a;
+    color: #0f172a;
+}
+.biz-card.theme-split-diagonal {
+    background: linear-gradient(135deg, #042f4b 0%, #042f4b 52%, #065f46 52.5%, #047857 100%);
+    border: 1px solid #34d399;
+    color: #ffffff;
+}
+.biz-card.theme-emerald-velvet {
+    background: linear-gradient(135deg, #052e23 0%, #064e3b 100%);
+    border: 1.5px solid #e5b887;
+    color: #ecfdf5;
+}
+.biz-card.theme-carbon-tech {
+    background: repeating-linear-gradient(45deg, #090d16, #090d16 10px, #0f172a 10px, #0f172a 20px);
+    border: 1.5px solid #22d3ee;
+    color: #f8fafc;
+}
+.biz-card.theme-royal-navy {
+    background: linear-gradient(135deg, #0c1b33 0%, #162d50 100%);
+    border-top: 4px solid #d97706;
+    border-bottom: 4px solid #d97706;
+    color: #f8fafc;
+}
+.biz-card.theme-clean-frame {
+    background: #ffffff;
+    outline: 2px solid #0284c7;
+    outline-offset: -10px;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+}
+.biz-card.theme-gradient-aurora {
+    background: linear-gradient(135deg, #1e1b4b 0%, #0f766e 50%, #0369a1 100%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+.biz-card.theme-medical-mint {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-left: 8px solid #059669;
+    color: #064e3b;
+}
+.biz-card.theme-executive-slate {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border-bottom: 4px solid #f59e0b;
+    color: #f8fafc;
+}
+.biz-card.theme-obsidian-emerald {
+    background: radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.28), transparent 50%), #050507;
+    border: 1px solid #10b981;
+    color: #f8fafc;
+}
+
+.theme-luxe-gold-noir .biz-card-company,
+.theme-luxe-ivory-gold .biz-card-company,
+.theme-emerald-velvet .biz-card-company,
+.theme-royal-navy .biz-card-company,
+.theme-executive-slate .biz-card-company {
+    color: #d4af37;
+}
+.theme-luxe-gold-noir .biz-card-title,
+.theme-midnight-silver .biz-card-title,
+.theme-geometric-cyan .biz-card-title,
+.theme-split-diagonal .biz-card-title,
+.theme-emerald-velvet .biz-card-title,
+.theme-carbon-tech .biz-card-title,
+.theme-royal-navy .biz-card-title,
+.theme-gradient-aurora .biz-card-title,
+.theme-executive-slate .biz-card-title,
+.theme-obsidian-emerald .biz-card-title {
+    color: #cbd5e1;
+}
+.theme-luxe-gold-noir .biz-card-contacts,
+.theme-midnight-silver .biz-card-contacts,
+.theme-geometric-cyan .biz-card-contacts,
+.theme-split-diagonal .biz-card-contacts,
+.theme-emerald-velvet .biz-card-contacts,
+.theme-carbon-tech .biz-card-contacts,
+.theme-royal-navy .biz-card-contacts,
+.theme-gradient-aurora .biz-card-contacts,
+.theme-executive-slate .biz-card-contacts,
+.theme-obsidian-emerald .biz-card-contacts {
+    color: #e2e8f0;
+}
+.theme-luxe-ivory-gold .biz-card-title,
+.theme-minimal-mono .biz-card-title,
+.theme-clean-frame .biz-card-title,
+.theme-medical-mint .biz-card-title {
+    color: #475569;
+}
+.theme-luxe-ivory-gold .biz-card-contacts,
+.theme-minimal-mono .biz-card-contacts,
+.theme-clean-frame .biz-card-contacts,
+.theme-medical-mint .biz-card-contacts {
+    color: #1e293b;
+}
+
 .biz-card-watermark {
     position: absolute;
     right: -14px;

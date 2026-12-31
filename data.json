@@ -8,18 +8,18 @@
   "statusEn": "Purchasing Manager @ SARL Darpharm · CEPHAL Trade Show",
   "typewriterFr": [
     "Manager des Achats chez SARL Darpharm",
+    "Responsable Stock & Réclamations Fournisseurs/Clients",
     "Docteur Vétérinaire & Expert Logipharm",
-    "Supply Chain, Gestion de Stock & Réclamations",
-    "Développeur d'Outils Internes Python & Web"
+    "Développeur Python / Web & Designer Adobe"
   ],
   "typewriterEn": [
     "Purchasing Manager at SARL Darpharm",
+    "Inventory & Supplier/Client Claims Manager",
     "Doctor of Veterinary Medicine & Logipharm Expert",
-    "Supply Chain, Inventory & Claims Management",
-    "Internal Python & Web Tools Developer"
+    "Python / Web Developer & Adobe Designer"
   ],
-  "bioFr": "Docteur Vétérinaire et Manager des Achats chez SARL Darpharm. J'allie expertise opérationnelle pharmaceutique (Logipharm, Supply Chain, gestion de stock & réclamations) et développement d'outils internes Python/Web pour optimiser la performance et la traçabilité.",
-  "bioEn": "Doctor of Veterinary Medicine and Purchasing Manager at SARL Darpharm. Combining pharmaceutical operations expertise (Logipharm, Supply Chain, inventory & claims management) with custom Python/Web internal tooling to drive efficiency and traceability.",
+  "bioFr": "Docteur Vétérinaire et Manager des Achats chez SARL Darpharm (médicament humain), je cumule la gestion de stock et le traitement des réclamations fournisseurs/clients sous Logipharm. J'allie rigueur pharmaceutique, développement d'outils internes Python/Web et création digitale (Adobe & IA) pour accompagner partenaires, fournisseurs et clients.",
+  "bioEn": "Doctor of Veterinary Medicine and Purchasing Manager at SARL Darpharm (human pharmaceuticals), also overseeing inventory and supplier/client claims on Logipharm. Combining pharmaceutical rigor, internal Python/Web tooling, and digital creation (Adobe & AI) to serve partners, suppliers, and clients.",
   "location": "Algérie · SARL Darpharm",
   "languages": "FR · EN · AR",
   "email": "imadbousserouel@gmail.com",
@@ -28,50 +28,114 @@
   "website": "https://bousserouelmohamed.netlify.app",
   "linkedin": "https://www.linkedin.com/in/mohamed-imad-eddine-bousserouel/",
   "avatar": "./assets/avatar.jpeg",
+  "socials": [
+    { "id": "email", "label": "✉️ imadbousserouel@gmail.com", "url": "mailto:imadbousserouel@gmail.com", "enabled": true },
+    { "id": "whatsapp", "label": "💬 WhatsApp", "url": "https://wa.me/213656438360?text=Bonjour%2C%20j%27ai%20vu%20votre%20portfolio.", "enabled": true },
+    { "id": "phone", "label": "📞 +213 656 43 83 60", "url": "tel:+213656438360", "enabled": true },
+    { "id": "linkedin", "label": "💼 LinkedIn", "url": "https://www.linkedin.com/in/mohamed-imad-eddine-bousserouel/", "enabled": true },
+    { "id": "fiverr", "label": "🟢 Fiverr", "url": "https://www.fiverr.com/sellers/imimad012", "enabled": true },
+    { "id": "dribbble", "label": "🎨 Dribbble", "url": "https://dribbble.com/imimad102", "enabled": true },
+    { "id": "facebook", "label": "📘 Facebook", "url": "https://www.facebook.com/imimad1o2/", "enabled": true },
+    { "id": "freelancer", "label": "🔵 Freelancer.com", "url": "https://www.freelancer.com", "enabled": true },
+    { "id": "khamsat", "label": "🟠 Khamsat (خمسات)", "url": "https://khamsat.com", "enabled": true },
+    { "id": "youtube", "label": "🔴 YouTube (@pc-dz7990)", "url": "https://www.youtube.com/@pc-dz7990", "enabled": true }
+  ],
   "projects": [
     {
       "id": "logipharm-suite",
+      "enabled": true,
       "category": "supply",
       "badgeFr": "Supply Chain · Darpharm",
       "badgeEn": "Supply Chain · Darpharm",
       "titleFr": "Pilotage Achats, Logipharm & Réclamations",
       "titleEn": "Purchasing, Logipharm & Claims Control",
-      "descFr": "Optimisation des flux d'approvisionnement pharmaceutique, suivi des fournisseurs, gestion des dépôts de préparation et résolution structurée des réclamations sous Logipharm.",
-      "descEn": "Pharmaceutical procurement flow optimization, supplier tracking, preparation depot management, and structured claims resolution on Logipharm.",
-      "tags": ["Logipharm", "Achats B2B", "Supply Chain", "Contrôle Qualité"]
+      "descFr": "Optimisation des flux d'approvisionnement pharmaceutique, suivi des fournisseurs et laboratoires, gestion des dépôts de préparation et résolution structurée des réclamations fournisseurs/clients sous Logipharm.",
+      "descEn": "Pharmaceutical procurement flow optimization, supplier & lab tracking, preparation depot management, and structured supplier/client claims resolution on Logipharm.",
+      "tags": ["Logipharm", "Achats B2B", "Stock & Réclamations", "Contrôle Qualité"]
     },
     {
       "id": "python-automation",
+      "enabled": true,
       "category": "python",
       "badgeFr": "Python · Automatisation",
       "badgeEn": "Python · Automation",
       "titleFr": "Outils Internes Python & Parsing Data",
       "titleEn": "Internal Python Tools & Data Parsing",
-      "descFr": "Développement de scripts Python pour l'extraction automatisée de données (JSON, .HAR, Excel), le rapprochement de facturation achats/stock et la génération de rapports PDF.",
+      "descFr": "Scripts Python sur mesure pour l'extraction automatisée de données (JSON, .HAR, Excel), le rapprochement de facturation achats/stock et la génération automatisée de rapports PDF.",
       "descEn": "Custom Python scripts for automated data extraction (JSON, .HAR, Excel), purchasing/inventory invoice reconciliation, and automated PDF reporting.",
       "tags": ["Python", "JSON / .HAR", "PDF Gen", "Data Parsing"]
     },
     {
       "id": "ovin-erp",
+      "enabled": true,
       "category": "supply",
       "badgeFr": "Vétérinaire · ERP",
       "badgeEn": "Veterinary · ERP",
-      "titleFr": "Ovin-ERP — Gestion Élevage & Santé Animale",
-      "titleEn": "Ovin-ERP — Livestock & Animal Health",
-      "descFr": "Application métier complète conçue grâce à ma formation de Docteur Vétérinaire : suivi sanitaire, traçabilité des lots, gestion des stocks alimentaires et tableaux de bord.",
-      "descEn": "Complete business application built from my Veterinary Medicine background: health monitoring, batch traceability, feed inventory, and dashboards.",
-      "tags": ["Sciences Vétérinaires", "ERP", "JavaScript", "Traçabilité"]
+      "titleFr": "Ovin-ERP — Gestion d'Élevage & Boucherie",
+      "titleEn": "Ovin-ERP — Livestock & Butchery Suite",
+      "descFr": "Application métier autonome (single-file HTML) conçue pour piloter une exploitation ovine (race Ouled Djellal) avec abattoir et boucherie intégrée : suivi du cheptel, coûts, stocks et rentabilité.",
+      "descEn": "Standalone single-file HTML business application designed to manage a sheep farm (Ouled Djellal breed) with integrated slaughterhouse and butchery: livestock tracking, costs, inventory, and margins.",
+      "tags": ["HTML5", "JavaScript", "Architecture Autonome", "Gestion Financière"]
     },
     {
-      "id": "web-glass-apps",
+      "id": "pharmaciel-aurahr",
+      "enabled": true,
+      "category": "supply",
+      "badgeFr": "Pharma · ERP & RH",
+      "badgeEn": "Pharma · ERP & HR",
+      "titleFr": "PHARMACIEL & AuraHR",
+      "titleEn": "PHARMACIEL & AuraHR",
+      "descFr": "Suite d'outils de gestion pharmaceutique, contrôle de stock, suivi de flotte logistique, gestion des ressources humaines (AuraHR) et génération automatisée de factures PDF.",
+      "descEn": "Suite of pharmaceutical management tools, inventory control, logistics fleet maintenance, HR management (AuraHR), and automated PDF invoice generation.",
+      "tags": ["UI/UX", "PDF Gen", "Dashboards", "Logistique"]
+    },
+    {
+      "id": "verdure-espace-dz",
+      "enabled": true,
       "category": "web",
-      "badgeFr": "Web · UI/UX",
-      "badgeEn": "Web · UI/UX",
-      "titleFr": "Applications Web Bilingues & Identité Visuelle",
-      "titleEn": "Bilingual Web Apps & Visual Identity",
-      "descFr": "Conception d'interfaces modernes Dark Glassmorphism, tableaux de bord interactifs, cartes de visite digitales NFC/QR et identités graphiques sous Adobe Illustrator & Photoshop.",
-      "descEn": "Modern Dark Glassmorphism interfaces, interactive dashboards, QR/vCard digital business cards, and brand identities crafted in Adobe Illustrator & Photoshop.",
-      "tags": ["HTML5 / CSS3", "JS ES6+", "Illustrator", "Netlify"]
+      "badgeFr": "Web · CMS Bilingue",
+      "badgeEn": "Web · Bilingual CMS",
+      "titleFr": "Verdure Espace DZ",
+      "titleEn": "Verdure Espace DZ",
+      "descFr": "Site vitrine moderne avec panneau d'administration intégré (CMS) permettant la gestion dynamique des contenus et le basculement bilingue Français / Arabe.",
+      "descEn": "Modern showcase website featuring a built-in admin panel (CMS) for dynamic content management and seamless French / Arabic bilingual support.",
+      "tags": ["CMS Admin", "Bilingue FR/AR", "Netlify", "Responsive"]
+    },
+    {
+      "id": "adobe-kdp-branding",
+      "enabled": true,
+      "category": "creative",
+      "badgeFr": "Design · Adobe",
+      "badgeEn": "Design · Adobe",
+      "titleFr": "Identités Visuelles, Logos & Édition KDP",
+      "titleEn": "Brand Identities, Logos & KDP Publishing",
+      "descFr": "Conception de logos vectoriels sur mesure sous Adobe Illustrator, retouche haute précision et montages graphiques sous Adobe Photoshop, couvertures et supports d'édition Amazon KDP.",
+      "descEn": "Custom vector logo design in Adobe Illustrator, high-precision retouching and visual compositing in Adobe Photoshop, book covers, and Amazon KDP assets.",
+      "tags": ["Adobe Illustrator", "Adobe Photoshop", "Vector Branding", "Amazon KDP"]
+    },
+    {
+      "id": "google-flow-campaign",
+      "enabled": true,
+      "category": "creative",
+      "badgeFr": "IA Vidéo · Glassmorphism",
+      "badgeEn": "AI Video · Glassmorphism",
+      "titleFr": "Campagne Digitale & Production Google Flow",
+      "titleEn": "Digital Campaign & Google Flow Production",
+      "descFr": "Plateforme web en style Glassmorphism avec back-office admin et compteurs temps réel, couplée à la création de clips promotionnels cinématographiques (4K HDR, montage séquentiel et audio IA) via Google Flow.",
+      "descEn": "Glassmorphism web platform with admin back-office and real-time counters, paired with cinematic promotional video clips (4K HDR, multi-clip assembly, and AI soundtrack) produced via Google Flow.",
+      "tags": ["Google Flow", "4K HDR", "Glassmorphism", "Auth & Admin"]
+    },
+    {
+      "id": "ligue1-dz-iptv",
+      "enabled": true,
+      "category": "web",
+      "badgeFr": "Web · Android APK",
+      "badgeEn": "Web · Android APK",
+      "titleFr": "Ligue 1 DZ Fantasy & Glass IPTV Player",
+      "titleEn": "Ligue 1 DZ Fantasy & Glass IPTV Player",
+      "descFr": "Développement d'une plateforme interactive de Fantasy Football dédiée au championnat algérien et d'un lecteur multimédia IPTV au design épuré packagé en APK Android.",
+      "descEn": "Development of an interactive Fantasy Football platform for the Algerian league and a sleek glass-UI IPTV media player packaged as an Android APK.",
+      "tags": ["JavaScript", "Android APK", "Streaming UI", "Jeu 2.5D"]
     }
   ]
 }

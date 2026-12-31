@@ -205,26 +205,19 @@ function renderProfile(data) {
         document.getElementById("profileAvatar").src = data.avatar;
     }
 
-    // Contacts
+    // Contacts & Socials (filter enabled)
     const email = data.email || "imadbousserouel@gmail.com";
     const phone = data.phone || "+213 656 43 83 60";
     const cleanPhone = phone.replace(/[^+\d]/g, "");
     const waNumber = data.whatsapp || cleanPhone.replace("+", "");
-    const linkedin = data.linkedin || "https://www.linkedin.com/in/mohamed-imad-eddine-bousserouel/";
+    const floatWa = document.getElementById("floatWhatsapp");
+    if (floatWa) floatWa.href = `https://wa.me/${waNumber}`;
 
-    document.getElementById("contactEmailLink").href = `mailto:${email}`;
-    document.getElementById("contactEmailLink").textContent = `✉️ ${email}`;
-    document.getElementById("contactPhoneLink").href = `tel:${cleanPhone}`;
-    document.getElementById("contactPhoneLink").textContent = `📞 ${phone}`;
-    document.getElementById("contactLinkedinLink").href = linkedin;
-
-    document.getElementById("ctaEmail").href = `mailto:${email}`;
-    document.getElementById("ctaEmail").textContent = `✉️ ${email}`;
-    document.getElementById("ctaPhone").href = `tel:${cleanPhone}`;
-    document.getElementById("ctaPhone").textContent = `📞 ${phone}`;
-    document.getElementById("ctaWhatsapp").href = `https://wa.me/${waNumber}`;
-    document.getElementById("floatWhatsapp").href = `https://wa.me/${waNumber}`;
-    document.getElementById("ctaLinkedin").href = linkedin;
+    renderSocials(data.socials || [
+        { label: `✉️ ${email}`, url: `mailto:${email}`, enabled: true },
+        { label: `📞 ${phone}`, url: `tel:${cleanPhone}`, enabled: true },
+        { label: "💼 LinkedIn", url: data.linkedin || "https://www.linkedin.com/in/mohamed-imad-eddine-bousserouel/", enabled: true }
+    ]);
 
     // Typewriter phrases
     typewriterPhrases = isEn
@@ -239,6 +232,41 @@ function renderProfile(data) {
     renderProjects(data.projects || []);
 }
 
+function renderSocials(socials) {
+    const enabled = socials.filter((s) => s && s.enabled !== false && s.url);
+    const heroBox = document.getElementById("heroContacts");
+    const ctaBox = document.getElementById("ctaPlatformLinks");
+
+    if (heroBox) {
+        heroBox.innerHTML = "";
+        enabled.slice(0, 6).forEach((s) => {
+            const a = document.createElement("a");
+            a.href = s.url;
+            a.textContent = s.label;
+            if (s.url.startsWith("http")) {
+                a.target = "_blank";
+                a.rel = "noopener";
+            }
+            heroBox.appendChild(a);
+        });
+    }
+
+    if (ctaBox) {
+        ctaBox.innerHTML = "";
+        enabled.forEach((s) => {
+            const a = document.createElement("a");
+            a.href = s.url;
+            a.className = "platform-btn";
+            a.textContent = s.label;
+            if (s.url.startsWith("http")) {
+                a.target = "_blank";
+                a.rel = "noopener";
+            }
+            ctaBox.appendChild(a);
+        });
+    }
+}
+
 function renderProjects(projects) {
     const grid = document.getElementById("projectsGrid");
     if (!grid) return;
@@ -246,7 +274,7 @@ function renderProjects(projects) {
     const activeFilter = document.querySelector(".filter-btn.active")?.dataset.filter || "all";
 
     grid.innerHTML = "";
-    projects.forEach((proj) => {
+    projects.filter((p) => p && p.enabled !== false).forEach((proj) => {
         const card = document.createElement("article");
         card.className = "glass project-card";
         card.dataset.category = proj.category || "supply";
