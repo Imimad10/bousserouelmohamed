@@ -250,6 +250,8 @@
                             <div class="form-group">
                                 <label for="bcTheme">Thème de la carte (Pharma)</label>
                                 <select id="bcTheme" class="form-control">
+                                    <option value="darpharm-dark">Darpharm Distribution Dark (Signature)</option>
+                                    <option value="darpharm-light">Darpharm Distribution Print (Blanc)</option>
                                     <option value="dark">Dark Glassmorphism (Digital)</option>
                                     <option value="pharma-blue">Bleu Darpharm Corporate (Digital / Print)</option>
                                     <option value="light">Blanc Clinique (Impression Papier)</option>
@@ -272,10 +274,11 @@
                                 <span>RECTO (85 × 55 mm)</span>
                                 <span id="previewThemeLabel">Dark Glassmorphism</span>
                             </div>
-                            <div id="previewRecto" class="biz-card theme-dark">
+                            <div id="previewRecto" class="biz-card theme-darpharm-dark">
+                                <img src="./assets/darpharm-icon.webp" alt="" class="biz-card-watermark">
                                 <div class="biz-card-top">
                                     <span class="biz-card-company" id="pvCompany">SARL DARPHARM</span>
-                                    <img src="./assets/darpharm-logo.jpg" alt="Logo Darpharm" id="pvLogo" class="biz-card-logo">
+                                    <img src="./assets/darpharm-banner.webp" alt="Logo Darpharm" id="pvLogo" class="biz-card-banner">
                                 </div>
                                 <div>
                                     <div class="biz-card-name" id="pvName">Mohamed Imad Eddine Bousserouel</div>
@@ -295,10 +298,11 @@
                                 <span>VERSO (85 × 55 mm)</span>
                                 <span id="previewQrLabel">QR : vCard (.vcf)</span>
                             </div>
-                            <div id="previewVerso" class="biz-card biz-card-verso theme-dark">
-                                <div style="display:flex; align-items:center; gap:10px;">
-                                    <img src="./assets/darpharm-logo.jpg" alt="Logo Darpharm" id="pvVersoLogo" class="biz-card-logo" style="height:28px;">
-                                    <div class="biz-card-company" id="pvVersoCompany">SARL DARPHARM</div>
+                            <div id="previewVerso" class="biz-card biz-card-verso theme-darpharm-dark">
+                                <img src="./assets/darpharm-icon.webp" alt="" class="biz-card-watermark">
+                                <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                                    <img src="./assets/darpharm-banner.webp" alt="Darpharm Distribution" id="pvVersoLogo" class="biz-card-banner">
+                                    <div class="biz-card-company" id="pvVersoCompany" style="font-size:0.68rem;">SARL DARPHARM</div>
                                 </div>
                                 <div id="pvQrBox" class="qr-frame">
                                     <canvas id="pvQrCanvas" width="110" height="110"></canvas>
@@ -746,10 +750,14 @@
             "bcQrEnabled", "bcQrMode", "bcTheme"
         ];
 
-        const darpharmLogoImg = new Image();
-        darpharmLogoImg.src = "./assets/darpharm-logo.jpg";
+        const darpharmIconImg = new Image();
+        darpharmIconImg.src = "./assets/darpharm-icon.webp";
+        const darpharmBannerImg = new Image();
+        darpharmBannerImg.src = "./assets/darpharm-banner.webp";
 
         const THEME_LABELS = {
+            "darpharm-dark": "Darpharm Distribution Dark",
+            "darpharm-light": "Darpharm Distribution Print",
             "dark": "Dark Glassmorphism",
             "pharma-blue": "Bleu Darpharm Corporate",
             "light": "Blanc Clinique (Print)",
@@ -899,24 +907,27 @@
             el.addEventListener("change", updateCardPreview);
         });
 
-        function drawRoundedLogo(ctx, x, y, h) {
-            if (!darpharmLogoImg.complete || !darpharmLogoImg.naturalWidth) return;
-            const ratio = darpharmLogoImg.naturalWidth / darpharmLogoImg.naturalHeight;
+        function drawBannerLogo(ctx, x, y, h, alignRight = false, center = false) {
+            if (!darpharmBannerImg.complete || !darpharmBannerImg.naturalWidth) return;
+            const ratio = darpharmBannerImg.naturalWidth / darpharmBannerImg.naturalHeight;
             const w = h * ratio;
-            const pad = 8;
+            const drawX = center ? x - w / 2 : (alignRight ? x - w : x);
+            ctx.drawImage(darpharmBannerImg, drawX, y, w, h);
+        }
+
+        function drawWatermarkIcon(ctx, W, H) {
+            if (!darpharmIconImg.complete || !darpharmIconImg.naturalWidth) return;
+            const size = 270;
             ctx.save();
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.roundRect(x - pad, y - pad, w + pad * 2, h + pad * 2, 14);
-            ctx.fill();
-            ctx.drawImage(darpharmLogoImg, x, y, w, h);
+            ctx.globalAlpha = 0.09;
+            ctx.drawImage(darpharmIconImg, W - size + 28, H - size + 28, size, size);
             ctx.restore();
         }
 
         // High-DPI 300 DPI Renderer (85x55 mm -> 1004 x 650 px)
         function renderCardHighRes(side) {
             const s = getCardState();
-            const isDarkBg = s.theme === "dark" || s.theme === "pharma-blue";
+            const isDarkBg = s.theme === "dark" || s.theme === "pharma-blue" || s.theme === "darpharm-dark";
             const W = 1004;
             const H = 650;
             const canvas = document.createElement("canvas");
@@ -925,7 +936,43 @@
             const ctx = canvas.getContext("2d");
 
             // Background by Theme
-            if (s.theme === "dark") {
+            if (s.theme === "darpharm-dark") {
+                const bg = ctx.createLinearGradient(0, 0, W, H);
+                bg.addColorStop(0, "#040b12");
+                bg.addColorStop(1, "#091826");
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const g1 = ctx.createRadialGradient(880, 530, 10, 880, 530, 380);
+                g1.addColorStop(0, "rgba(0, 149, 182, 0.24)");
+                g1.addColorStop(1, "transparent");
+                ctx.fillStyle = g1;
+                ctx.fillRect(0, 0, W, H);
+
+                const g2 = ctx.createRadialGradient(120, 100, 10, 120, 100, 340);
+                g2.addColorStop(0, "rgba(42, 181, 125, 0.18)");
+                g2.addColorStop(1, "transparent");
+                ctx.fillStyle = g2;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.strokeStyle = "rgba(0, 149, 182, 0.55)";
+                ctx.lineWidth = 4;
+                ctx.strokeRect(2, 2, W - 4, H - 4);
+                drawWatermarkIcon(ctx, W, H);
+            } else if (s.theme === "darpharm-light") {
+                const bg = ctx.createLinearGradient(0, 0, W, H);
+                bg.addColorStop(0, "#ffffff");
+                bg.addColorStop(1, "#f4fbfd");
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.strokeStyle = "#0095b6";
+                ctx.lineWidth = 4;
+                ctx.strokeRect(2, 2, W - 4, H - 4);
+                ctx.fillStyle = "#2ab57d";
+                ctx.fillRect(0, H - 14, W, 14);
+                drawWatermarkIcon(ctx, W, H);
+            } else if (s.theme === "dark") {
                 const bg = ctx.createLinearGradient(0, 0, W, H);
                 bg.addColorStop(0, "#060b18");
                 bg.addColorStop(1, "#0f172a");
@@ -992,7 +1039,7 @@
                 }
 
                 if (s.showLogo) {
-                    drawRoundedLogo(ctx, W - 150, 52, 76);
+                    drawBannerLogo(ctx, W - 64, 54, 58, true, false);
                 }
 
                 // Name & Titles
@@ -1032,7 +1079,7 @@
                 // Verso
                 ctx.textAlign = "center";
                 if (s.showLogo) {
-                    drawRoundedLogo(ctx, W / 2 - 34, 52, 62);
+                    drawBannerLogo(ctx, W / 2, 54, 54, false, true);
                 }
                 if (s.showCompany) {
                     ctx.fillStyle = accentColor;

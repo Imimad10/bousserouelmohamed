@@ -1029,6 +1029,37 @@ textarea.form-control {
     color: #0f172a;
 }
 
+.biz-card.theme-darpharm-dark {
+    background: radial-gradient(circle at 88% 82%, rgba(0, 149, 182, 0.22), transparent 52%),
+                radial-gradient(circle at 12% 15%, rgba(42, 181, 125, 0.16), transparent 48%),
+                linear-gradient(135deg, #040b12 0%, #091826 100%);
+    border: 1px solid rgba(0, 149, 182, 0.55);
+    color: #f8fafc;
+}
+
+.biz-card.theme-darpharm-light {
+    background: linear-gradient(135deg, #ffffff 0%, #f4fbfd 100%);
+    border: 1.5px solid #0095b6;
+    border-bottom: 5px solid #2ab57d;
+    color: #0f172a;
+}
+
+.biz-card-watermark {
+    position: absolute;
+    right: -14px;
+    bottom: -14px;
+    width: 135px;
+    height: auto;
+    opacity: 0.1;
+    pointer-events: none;
+    display: none;
+}
+
+.theme-darpharm-dark .biz-card-watermark,
+.theme-darpharm-light .biz-card-watermark {
+    display: block;
+}
+
 .biz-card-top {
     display: flex;
     justify-content: space-between;
@@ -1039,11 +1070,13 @@ textarea.form-control {
 .biz-card-logo {
     height: 36px;
     width: auto;
-    border-radius: 8px;
-    background: #ffffff;
-    padding: 3px 5px;
     object-fit: contain;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.biz-card-banner {
+    height: 28px;
+    width: auto;
+    object-fit: contain;
 }
 
 .biz-card-company {
@@ -1054,12 +1087,14 @@ textarea.form-control {
 }
 
 .theme-dark .biz-card-company,
-.theme-pharma-blue .biz-card-company {
+.theme-pharma-blue .biz-card-company,
+.theme-darpharm-dark .biz-card-company {
     color: #38bdf8;
 }
 
-.theme-light .biz-card-company {
-    color: #0284c7;
+.theme-light .biz-card-company,
+.theme-darpharm-light .biz-card-company {
+    color: #0095b6;
 }
 
 .theme-emerald-clean .biz-card-company {
@@ -1100,12 +1135,14 @@ textarea.form-control {
 }
 
 .theme-dark .biz-card-title,
-.theme-pharma-blue .biz-card-title {
+.theme-pharma-blue .biz-card-title,
+.theme-darpharm-dark .biz-card-title {
     color: #cbd5e1;
 }
 
 .theme-light .biz-card-title,
-.theme-emerald-clean .biz-card-title {
+.theme-emerald-clean .biz-card-title,
+.theme-darpharm-light .biz-card-title {
     color: #475569;
 }
 
@@ -1117,12 +1154,14 @@ textarea.form-control {
 }
 
 .theme-dark .biz-card-contacts,
-.theme-pharma-blue .biz-card-contacts {
+.theme-pharma-blue .biz-card-contacts,
+.theme-darpharm-dark .biz-card-contacts {
     color: #e2e8f0;
 }
 
 .theme-light .biz-card-contacts,
-.theme-emerald-clean .biz-card-contacts {
+.theme-emerald-clean .biz-card-contacts,
+.theme-darpharm-light .biz-card-contacts {
     color: #334155;
 }
 
