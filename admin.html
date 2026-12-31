@@ -36,10 +36,10 @@
         <!-- AUTHENTICATION GATE -->
         <section id="authGate" class="glass auth-gate">
             <h1>🔒 Espace Privé</h1>
-            <p>Connectez-vous via Firebase Auth pour éditer votre portfolio ou générer votre carte de visite CEPHAL.</p>
+            <p>Connectez-vous via Netlify Identity pour éditer votre portfolio ou générer votre carte de visite CEPHAL.</p>
 
-            <div id="firebaseSetupNotice" class="alert-box hidden-panel">
-                <strong>Configuration Firebase requise :</strong> Renseignez vos clés Firebase dans <code>config.js</code> et activez <em>Email/Mot de passe</em> dans Firebase Console → Authentication. Aucun mot de passe n'est stocké dans le code.
+            <div id="identitySetupNotice" class="alert-box hidden-panel">
+                <strong>Activation Netlify Identity requise :</strong> Dans votre tableau de bord Netlify (<em>Site configuration → Identity</em>), cliquez sur <strong>Enable Identity</strong>, passez l'inscription en <strong>Invite only</strong>, puis invitez <code>imadbousserouel@gmail.com</code>.
             </div>
 
             <div id="authMessage" class="alert-box hidden-panel"></div>
@@ -49,8 +49,22 @@
                 <button type="button" id="passkeyUnlockBtn" class="btn-primary" style="width: 100%; justify-content: center;">
                     👆 Déverrouiller par Empreinte / Passkey
                 </button>
-                <p style="text-align: center; margin-top: 8px; font-size: 0.78rem;">Session Firebase active protégée par biométrie locale.</p>
+                <p style="text-align: center; margin-top: 8px; font-size: 0.78rem;">Session Netlify Identity active protégée par biométrie locale.</p>
             </div>
+
+            <!-- Invite Acceptance Form (when arriving from Netlify Identity invite link) -->
+            <form id="inviteForm" class="hidden-panel">
+                <div class="alert-box">
+                    <strong>Invitation détectée :</strong> Choisissez votre mot de passe pour activer votre compte administrateur.
+                </div>
+                <div class="form-group">
+                    <label for="invitePassword">Nouveau mot de passe</label>
+                    <input type="password" id="invitePassword" class="form-control" placeholder="Minimum 8 caractères" minlength="8" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                    Activer mon compte &amp; Se connecter
+                </button>
+            </form>
 
             <form id="loginForm">
                 <div class="form-group">
@@ -65,6 +79,11 @@
                     Se connecter
                 </button>
             </form>
+
+            <div id="oauthProvidersBox" class="hidden-panel" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-glass);">
+                <p style="font-size: 0.78rem; margin-bottom: 10px; text-align: center;">Ou se connecter avec :</p>
+                <div id="oauthButtons" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;"></div>
+            </div>
         </section>
 
         <!-- ADMIN DASHBOARD (HIDDEN UNTIL AUTHENTICATED & UNLOCKED) -->
@@ -289,14 +308,18 @@
         const cfg = window.APP_CONFIG;
         const authGate = document.getElementById("authGate");
         const adminDashboard = document.getElementById("adminDashboard");
-        const firebaseSetupNotice = document.getElementById("firebaseSetupNotice");
+        const identitySetupNotice = document.getElementById("identitySetupNotice");
         const authMessage = document.getElementById("authMessage");
         const passkeyUnlockBox = document.getElementById("passkeyUnlockBox");
         const passkeyUnlockBtn = document.getElementById("passkeyUnlockBtn");
         const registerPasskeyBtn = document.getElementById("registerPasskeyBtn");
         const logoutBtn = document.getElementById("logoutBtn");
+        const loginForm = document.getElementById("loginForm");
+        const inviteForm = document.getElementById("inviteForm");
 
-        let fbAuth = null;
+        let niSdk = null;
+        let currentUser = null;
+        let pendingInviteToken = null;
         let fbDb = null;
         let currentProfile = null;
         let biometricVerified = false;
@@ -319,49 +342,105 @@
         }
 
         // ------------------------------------------------------------------
-        // 1. FIREBASE AUTH + OPTIONAL WEBAUTHN / PASSKEY UNLOCK
+        // 1. NETLIFY IDENTITY AUTH + OPTIONAL WEBAUTHN / PASSKEY UNLOCK
         // ------------------------------------------------------------------
         async function initAuth() {
-            if (!cfg.isFirebaseConfigured()) {
-                firebaseSetupNotice.classList.remove("hidden-panel");
-                document.getElementById("loginSubmitBtn").disabled = true;
+            // Optional Firestore if user ever configures it later
+            if (cfg.isFirebaseConfigured()) {
+                try {
+                    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+                    const { getFirestore, doc, getDoc, setDoc } =
+                        await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+                    const app = initializeApp(cfg.firebase);
+                    fbDb = { db: getFirestore(app), doc, getDoc, setDoc };
+                } catch (_) { /* ignore */ }
+            }
+
+            try {
+                niSdk = await import("https://cdn.jsdelivr.net/npm/@netlify/identity/+esm");
+            } catch (err) {
+                showAlert(authMessage, "Impossible de charger Netlify Identity SDK.", "error");
                 return;
             }
 
-            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-            const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } =
-                await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-            const { getFirestore, doc, getDoc, setDoc } =
-                await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+            // Mandatory: process OAuth, confirmation, recovery, or invite tokens in URL hash
+            try {
+                const cbResult = await niSdk.handleAuthCallback();
+                if (cbResult?.type === "invite" && cbResult.token) {
+                    pendingInviteToken = cbResult.token;
+                    loginForm.classList.add("hidden-panel");
+                    inviteForm.classList.remove("hidden-panel");
+                    return;
+                } else if (cbResult?.user) {
+                    biometricVerified = true;
+                }
+            } catch (err) {
+                showAlert(authMessage, `Erreur callback auth : ${err.message}`, "error");
+            }
 
-            const app = initializeApp(cfg.firebase);
-            fbAuth = getAuth(app);
-            fbDb = { db: getFirestore(app), doc, getDoc, setDoc };
+            // Check if Netlify Identity is enabled on this site & load OAuth providers
+            try {
+                const settings = await niSdk.getSettings();
+                const external = settings?.external || {};
+                const providers = ["google", "github", "gitlab", "bitbucket"].filter((p) => external[p]);
+                if (providers.length) {
+                    const oauthBox = document.getElementById("oauthProvidersBox");
+                    const oauthButtons = document.getElementById("oauthButtons");
+                    oauthBox.classList.remove("hidden-panel");
+                    providers.forEach((p) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "btn-outline";
+                        btn.textContent = p.charAt(0).toUpperCase() + p.slice(1);
+                        btn.addEventListener("click", () => niSdk.oauthLogin(p));
+                        oauthButtons.appendChild(btn);
+                    });
+                }
+            } catch (_) {
+                // Identity not yet enabled on Netlify or running locally
+                identitySetupNotice.classList.remove("hidden-panel");
+            }
 
-            onAuthStateChanged(fbAuth, (user) => {
-                if (user) {
-                    const hasPasskey = Boolean(localStorage.getItem(cfg.webAuthnStorageKey));
-                    if (hasPasskey && !biometricVerified && window.PublicKeyCredential) {
-                        passkeyUnlockBox.classList.remove("hidden-panel");
-                    } else {
-                        unlockDashboard(user.email);
-                    }
+            // Check existing session
+            try {
+                currentUser = await niSdk.getUser();
+            } catch (_) {
+                currentUser = null;
+            }
+
+            if (currentUser) {
+                const hasPasskey = Boolean(localStorage.getItem(cfg.webAuthnStorageKey));
+                if (hasPasskey && !biometricVerified && window.PublicKeyCredential) {
+                    passkeyUnlockBox.classList.remove("hidden-panel");
                 } else {
-                    authGate.classList.remove("hidden-panel");
-                    adminDashboard.classList.add("hidden-panel");
-                    logoutBtn.classList.add("hidden-panel");
-                    registerPasskeyBtn.classList.add("hidden-panel");
-                    passkeyUnlockBox.classList.add("hidden-panel");
+                    unlockDashboard(currentUser.email);
+                }
+            }
+
+            inviteForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!pendingInviteToken) return;
+                const pwd = document.getElementById("invitePassword").value;
+                try {
+                    const user = await niSdk.acceptInvite(pendingInviteToken, pwd);
+                    currentUser = user;
+                    biometricVerified = true;
+                    inviteForm.classList.add("hidden-panel");
+                    unlockDashboard(user.email);
+                } catch (err) {
+                    showAlert(authMessage, `Impossible d'activer l'invitation : ${err.message}`, "error");
                 }
             });
 
-            document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            loginForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const email = document.getElementById("loginEmail").value.trim();
                 const password = document.getElementById("loginPassword").value;
                 try {
+                    const user = await niSdk.login(email, password);
+                    currentUser = user;
                     biometricVerified = true;
-                    await signInWithEmailAndPassword(fbAuth, email, password);
+                    unlockDashboard(user.email);
                 } catch (err) {
                     biometricVerified = false;
                     showAlert(authMessage, `Échec de connexion : ${err.message}`, "error");
@@ -370,7 +449,14 @@
 
             logoutBtn.addEventListener("click", async () => {
                 biometricVerified = false;
-                await signOut(fbAuth);
+                currentUser = null;
+                try { await niSdk.logout(); } catch (_) { /* ignore */ }
+                authGate.classList.remove("hidden-panel");
+                adminDashboard.classList.add("hidden-panel");
+                logoutBtn.classList.add("hidden-panel");
+                registerPasskeyBtn.classList.add("hidden-panel");
+                passkeyUnlockBox.classList.add("hidden-panel");
+                loginForm.classList.remove("hidden-panel");
             });
         }
 
@@ -392,7 +478,7 @@
                         rp: { name: "Portfolio Mohamed Imad Admin", id: location.hostname },
                         user: {
                             id: userId,
-                            name: fbAuth?.currentUser?.email || "admin@darpharm",
+                            name: currentUser?.email || "admin@darpharm",
                             displayName: "Mohamed Imad"
                         },
                         pubKeyCredParams: [{ type: "public-key", alg: -7 }],
@@ -427,8 +513,8 @@
                     }
                 });
                 biometricVerified = true;
-                if (fbAuth?.currentUser) {
-                    unlockDashboard(fbAuth.currentUser.email);
+                if (currentUser) {
+                    unlockDashboard(currentUser.email);
                 }
             } catch (err) {
                 showAlert(authMessage, "Vérification biométrique annulée ou échouée.", "error");

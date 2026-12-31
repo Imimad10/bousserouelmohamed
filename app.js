@@ -347,6 +347,15 @@ function initControls() {
 
 // Bootstrap
 document.addEventListener("DOMContentLoaded", async () => {
+    // Forward Netlify Identity auth/invite/recovery tokens to admin.html
+    if (
+        window.location.hash &&
+        /(invite_token|recovery_token|confirmation_token|access_token)=/.test(window.location.hash)
+    ) {
+        window.location.replace(`./admin.html${window.location.hash}`);
+        return;
+    }
+
     initParticles();
     initAnimations();
     initControls();
