@@ -179,8 +179,9 @@
                 </div>
                 <div id="projectsEditorList"></div>
 
-                <div class="export-actions" style="margin-top: 20px;">
-                    <button type="button" id="saveFirestoreBtn" class="btn-primary">☁️ Sauvegarder (Firestore + Aperçu)</button>
+                <div id="profileStatusMsgBottom" class="alert-box hidden-panel" style="margin-top: 18px;"></div>
+                <div class="export-actions" style="margin-top: 14px;">
+                    <button type="button" id="saveFirestoreBtn" class="btn-primary">💾 Sauvegarder (Aperçu immédiat)</button>
                     <button type="button" id="exportDataJsonBtn" class="btn-secondary">⬇️ Exporter data.json</button>
                     <button type="button" id="resetLocalBtn" class="btn-outline">↺ Réinitialiser aperçu local</button>
                 </div>
@@ -757,23 +758,27 @@
             };
         }
 
-        document.getElementById("saveFirestoreBtn").addEventListener("click", async () => {
-            const updated = collectProfileFromForm();
-            currentProfile = updated;
-            localStorage.setItem(cfg.localStorageKey, JSON.stringify(updated));
-            const statusEl = document.getElementById("profileStatusMsg");
+        function showProfileStatus(msg, type = "success") {
+            showAlert(document.getElementById("profileStatusMsg"), msg, type);
+            showAlert(document.getElementById("profileStatusMsgBottom"), msg, type);
+        }
 
-            if (fbDb) {
-                try {
+        document.getElementById("saveFirestoreBtn").addEventListener("click", async () => {
+            try {
+                const updated = collectProfileFromForm();
+                currentProfile = updated;
+                localStorage.setItem(cfg.localStorageKey, JSON.stringify(updated));
+                document.getElementById("storageBadge").textContent = "Source : Aperçu local";
+
+                if (fbDb) {
                     await fbDb.setDoc(fbDb.doc(fbDb.db, cfg.firestoreCollection, cfg.firestoreDocId), updated);
-                    showAlert(statusEl, "Profil sauvegardé dans Firestore et aperçu local mis à jour !", "success");
-                    return;
-                } catch (err) {
-                    showAlert(statusEl, "Aperçu local sauvegardé, mais erreur Firestore : " + err.message, "error");
+                    showProfileStatus("✅ Profil sauvegardé dans Firestore et aperçu local mis à jour !", "success");
                     return;
                 }
+                showProfileStatus("✅ Sauvegardé en aperçu local ! Cliquez sur « Exporter data.json » et remplacez data.json sur GitHub pour publier pour tous les visiteurs.", "success");
+            } catch (err) {
+                showProfileStatus("❌ Erreur lors de la sauvegarde : " + err.message, "error");
             }
-            showAlert(statusEl, "Aperçu local mis à jour ! Exportez data.json pour déployer sur Netlify.", "success");
         });
 
         document.getElementById("exportDataJsonBtn").addEventListener("click", () => {
@@ -787,12 +792,13 @@
             a.click();
             a.remove();
             URL.revokeObjectURL(url);
+            showProfileStatus("✅ Fichier data.json téléchargé ! Remplacez-le sur GitHub pour publier en ligne.", "success");
         });
 
         document.getElementById("resetLocalBtn").addEventListener("click", () => {
             localStorage.removeItem(cfg.localStorageKey);
             initDashboardData();
-            showAlert(document.getElementById("profileStatusMsg"), "Aperçu local réinitialisé.", "success");
+            showProfileStatus("↺ Aperçu local réinitialisé.", "success");
         });
 
         // ------------------------------------------------------------------
