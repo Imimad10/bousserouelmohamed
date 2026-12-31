@@ -1,0 +1,77 @@
+{
+  "name": "Mohamed Imad Eddine Bousserouel",
+  "shortName": "Mohamed Imad",
+  "roleFr": "Manager des Achats · Vétérinaire & Expert Supply Chain",
+  "roleEn": "Purchasing Manager · Veterinarian & Supply Chain Expert",
+  "company": "SARL Darpharm",
+  "statusFr": "Manager des Achats @ SARL Darpharm · Visite Salon CEPHAL",
+  "statusEn": "Purchasing Manager @ SARL Darpharm · CEPHAL Trade Show",
+  "typewriterFr": [
+    "Manager des Achats chez SARL Darpharm",
+    "Docteur Vétérinaire & Expert Logipharm",
+    "Supply Chain, Gestion de Stock & Réclamations",
+    "Développeur d'Outils Internes Python & Web"
+  ],
+  "typewriterEn": [
+    "Purchasing Manager at SARL Darpharm",
+    "Doctor of Veterinary Medicine & Logipharm Expert",
+    "Supply Chain, Inventory & Claims Management",
+    "Internal Python & Web Tools Developer"
+  ],
+  "bioFr": "Docteur Vétérinaire et Manager des Achats chez SARL Darpharm. J'allie expertise opérationnelle pharmaceutique (Logipharm, Supply Chain, gestion de stock & réclamations) et développement d'outils internes Python/Web pour optimiser la performance et la traçabilité.",
+  "bioEn": "Doctor of Veterinary Medicine and Purchasing Manager at SARL Darpharm. Combining pharmaceutical operations expertise (Logipharm, Supply Chain, inventory & claims management) with custom Python/Web internal tooling to drive efficiency and traceability.",
+  "location": "Algérie · SARL Darpharm",
+  "languages": "FR · EN · AR",
+  "email": "imadbousserouel@gmail.com",
+  "phone": "+213 656 43 83 60",
+  "whatsapp": "213656438360",
+  "website": "https://bousserouelmohamed.netlify.app",
+  "linkedin": "https://www.linkedin.com/in/mohamed-imad-eddine-bousserouel/",
+  "avatar": "./assets/avatar.jpeg",
+  "projects": [
+    {
+      "id": "logipharm-suite",
+      "category": "supply",
+      "badgeFr": "Supply Chain · Darpharm",
+      "badgeEn": "Supply Chain · Darpharm",
+      "titleFr": "Pilotage Achats, Logipharm & Réclamations",
+      "titleEn": "Purchasing, Logipharm & Claims Control",
+      "descFr": "Optimisation des flux d'approvisionnement pharmaceutique, suivi des fournisseurs, gestion des dépôts de préparation et résolution structurée des réclamations sous Logipharm.",
+      "descEn": "Pharmaceutical procurement flow optimization, supplier tracking, preparation depot management, and structured claims resolution on Logipharm.",
+      "tags": ["Logipharm", "Achats B2B", "Supply Chain", "Contrôle Qualité"]
+    },
+    {
+      "id": "python-automation",
+      "category": "python",
+      "badgeFr": "Python · Automatisation",
+      "badgeEn": "Python · Automation",
+      "titleFr": "Outils Internes Python & Parsing Data",
+      "titleEn": "Internal Python Tools & Data Parsing",
+      "descFr": "Développement de scripts Python pour l'extraction automatisée de données (JSON, .HAR, Excel), le rapprochement de facturation achats/stock et la génération de rapports PDF.",
+      "descEn": "Custom Python scripts for automated data extraction (JSON, .HAR, Excel), purchasing/inventory invoice reconciliation, and automated PDF reporting.",
+      "tags": ["Python", "JSON / .HAR", "PDF Gen", "Data Parsing"]
+    },
+    {
+      "id": "ovin-erp",
+      "category": "supply",
+      "badgeFr": "Vétérinaire · ERP",
+      "badgeEn": "Veterinary · ERP",
+      "titleFr": "Ovin-ERP — Gestion Élevage & Santé Animale",
+      "titleEn": "Ovin-ERP — Livestock & Animal Health",
+      "descFr": "Application métier complète conçue grâce à ma formation de Docteur Vétérinaire : suivi sanitaire, traçabilité des lots, gestion des stocks alimentaires et tableaux de bord.",
+      "descEn": "Complete business application built from my Veterinary Medicine background: health monitoring, batch traceability, feed inventory, and dashboards.",
+      "tags": ["Sciences Vétérinaires", "ERP", "JavaScript", "Traçabilité"]
+    },
+    {
+      "id": "web-glass-apps",
+      "category": "web",
+      "badgeFr": "Web · UI/UX",
+      "badgeEn": "Web · UI/UX",
+      "titleFr": "Applications Web Bilingues & Identité Visuelle",
+      "titleEn": "Bilingual Web Apps & Visual Identity",
+      "descFr": "Conception d'interfaces modernes Dark Glassmorphism, tableaux de bord interactifs, cartes de visite digitales NFC/QR et identités graphiques sous Adobe Illustrator & Photoshop.",
+      "descEn": "Modern Dark Glassmorphism interfaces, interactive dashboards, QR/vCard digital business cards, and brand identities crafted in Adobe Illustrator & Photoshop.",
+      "tags": ["HTML5 / CSS3", "JS ES6+", "Illustrator", "Netlify"]
+    }
+  ]
+}

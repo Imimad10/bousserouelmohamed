@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Privé — Mohamed Imad Bousserouel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+    <!-- QR Code & jsPDF (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+
+    <nav>
+        <div class="nav-inner">
+            <a href="./index.html" class="logo">
+                <span class="logo-dot"></span>
+                <span>M.BOUSSEROUEL · ADMIN</span>
+            </a>
+            <div class="nav-actions">
+                <a href="./index.html" class="btn-outline">← Retour Portfolio</a>
+                <button type="button" id="registerPasskeyBtn" class="btn-outline hidden-panel">🔐 Activer Passkey</button>
+                <button type="button" id="logoutBtn" class="btn-outline hidden-panel">Déconnexion</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container admin-shell">
+        <!-- AUTHENTICATION GATE -->
+        <section id="authGate" class="glass auth-gate">
+            <h1>🔒 Espace Privé</h1>
+            <p>Connectez-vous via Firebase Auth pour éditer votre portfolio ou générer votre carte de visite CEPHAL.</p>
+
+            <div id="firebaseSetupNotice" class="alert-box hidden-panel">
+                <strong>Configuration Firebase requise :</strong> Renseignez vos clés Firebase dans <code>config.js</code> et activez <em>Email/Mot de passe</em> dans Firebase Console → Authentication. Aucun mot de passe n'est stocké dans le code.
+            </div>
+
+            <div id="authMessage" class="alert-box hidden-panel"></div>
+
+            <!-- WebAuthn Quick Unlock (visible when session is persisted & Passkey registered) -->
+            <div id="passkeyUnlockBox" class="hidden-panel" style="margin-bottom: 18px;">
+                <button type="button" id="passkeyUnlockBtn" class="btn-primary" style="width: 100%; justify-content: center;">
+                    👆 Déverrouiller par Empreinte / Passkey
+                </button>
+                <p style="text-align: center; margin-top: 8px; font-size: 0.78rem;">Session Firebase active protégée par biométrie locale.</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email administrateur</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="imadbousserouel@gmail.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Mot de passe</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <button type="submit" id="loginSubmitBtn" class="btn-primary" style="width: 100%; justify-content: center;">
+                    Se connecter
+                </button>
+            </form>
+        </section>
+
+        <!-- ADMIN DASHBOARD (HIDDEN UNTIL AUTHENTICATED & UNLOCKED) -->
+        <section id="adminDashboard" class="hidden-panel">
+            <div class="glass admin-header">
+                <div>
+                    <h1 style="font-size: 1.35rem;">Tableau de bord — Mohamed Imad</h1>
+                    <p id="adminUserEmail" style="font-size: 0.85rem; color: var(--text-secondary);">Connecté</p>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <span id="storageBadge" class="timeline-date">Mode : data.json</span>
+                </div>
+            </div>
+
+            <div class="admin-tabs">
+                <button type="button" class="tab-btn active" data-tab="profileModule">📝 Éditeur Rapide de Profil</button>
+                <button type="button" class="tab-btn" data-tab="cardModule">🪪 Carte de Visite Pro (CEPHAL)</button>
+            </div>
+
+            <!-- MODULE 1: PROFILE EDITOR -->
+            <div id="profileModule" class="glass admin-panel">
+                <h2 style="margin-bottom: 16px;">Éditeur Rapide de Profil & Projets</h2>
+                <div id="profileStatusMsg" class="alert-box hidden-panel"></div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="edName">Nom complet</label>
+                        <input type="text" id="edName" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edShortName">Prénom / Nom affiché</label>
+                        <input type="text" id="edShortName" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edRoleFr">Titre / Poste (FR)</label>
+                        <input type="text" id="edRoleFr" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edRoleEn">Titre / Poste (EN)</label>
+                        <input type="text" id="edRoleEn" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edCompany">Établissement</label>
+                        <input type="text" id="edCompany" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edLocation">Localisation</label>
+                        <input type="text" id="edLocation" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edStatusFr">Badge Statut (FR)</label>
+                        <input type="text" id="edStatusFr" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edStatusEn">Badge Statut (EN)</label>
+                        <input type="text" id="edStatusEn" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edEmail">Email</label>
+                        <input type="email" id="edEmail" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edPhone">Téléphone</label>
+                        <input type="text" id="edPhone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edWebsite">Site Web</label>
+                        <input type="url" id="edWebsite" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edLinkedin">LinkedIn URL</label>
+                        <input type="url" id="edLinkedin" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edBioFr">Bio (FR)</label>
+                    <textarea id="edBioFr" class="form-control"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edBioEn">Bio (EN)</label>
+                    <textarea id="edBioEn" class="form-control"></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px;">
+                    <h3>Projets & Réalisations</h3>
+                    <button type="button" id="addProjectBtn" class="btn-outline">+ Ajouter un projet</button>
+                </div>
+                <div id="projectsEditorList"></div>
+
+                <div class="export-actions" style="margin-top: 20px;">
+                    <button type="button" id="saveFirestoreBtn" class="btn-primary">☁️ Sauvegarder (Firestore + Aperçu)</button>
+                    <button type="button" id="exportDataJsonBtn" class="btn-secondary">⬇️ Exporter data.json</button>
+                    <button type="button" id="resetLocalBtn" class="btn-outline">↺ Réinitialiser aperçu local</button>
+                </div>
+            </div>
+
+            <!-- MODULE 2: CEPHAL BUSINESS CARD GENERATOR -->
+            <div id="cardModule" class="glass admin-panel hidden-panel">
+                <h2 style="margin-bottom: 16px;">Générateur de Carte de Visite Pro — Spécial CEPHAL</h2>
+                <div class="card-studio">
+                    <!-- Controls -->
+                    <div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="bcName">Nom</label>
+                                <input type="text" id="bcName" class="form-control" value="Mohamed Imad Bousserouel">
+                            </div>
+                            <div class="form-group">
+                                <label for="bcTitle">Titre / Poste</label>
+                                <input type="text" id="bcTitle" class="form-control" value="Manager des Achats">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="bcSubtitle">Sous-titre / Expertise</label>
+                                <input type="text" id="bcSubtitle" class="form-control" value="Docteur Vétérinaire · Logipharm & Supply Chain">
+                            </div>
+                            <div class="form-group">
+                                <label for="bcCompany">Établissement</label>
+                                <input type="text" id="bcCompany" class="form-control" value="SARL Darpharm">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="bcPhone">Téléphone</label>
+                                <input type="text" id="bcPhone" class="form-control" value="+213 656 43 83 60">
+                            </div>
+                            <div class="form-group">
+                                <label for="bcEmail">Email</label>
+                                <input type="email" id="bcEmail" class="form-control" value="imadbousserouel@gmail.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bcWebsite">Site web</label>
+                            <input type="url" id="bcWebsite" class="form-control" value="https://bousserouelmohamed.netlify.app">
+                        </div>
+
+                        <div class="switch-row">
+                            <span><strong>QR Code (Verso)</strong></span>
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="checkbox" id="bcQrEnabled" checked>
+                                <span>Activé (ON)</span>
+                            </label>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="bcQrMode">Contenu du QR Code</label>
+                                <select id="bcQrMode" class="form-control">
+                                    <option value="vcard">vCard (.vcf) — Ajout direct aux contacts</option>
+                                    <option value="url">Lien vers Portfolio (URL)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="bcTheme">Thème de la carte</label>
+                                <select id="bcTheme" class="form-control">
+                                    <option value="dark">Dark Glassmorphism (Digital)</option>
+                                    <option value="light">Version Claire (Impression Papier)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="export-actions">
+                            <button type="button" id="exportPngRectoBtn" class="btn-primary">🖼️ PNG HD Recto</button>
+                            <button type="button" id="exportPngVersoBtn" class="btn-secondary">🖼️ PNG HD Verso</button>
+                            <button type="button" id="exportPdfCardBtn" class="btn-primary">📄 PDF 85×55 mm (Recto/Verso)</button>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Recto / Verso Preview -->
+                    <div class="preview-stage">
+                        <div class="biz-card-wrapper">
+                            <div class="biz-card-label">
+                                <span>RECTO (85 × 55 mm)</span>
+                                <span id="previewThemeLabel">Dark Glassmorphism</span>
+                            </div>
+                            <div id="previewRecto" class="biz-card theme-dark">
+                                <div class="biz-card-top">
+                                    <span class="biz-card-company" id="pvCompany">SARL DARPHARM</span>
+                                    <span class="biz-card-tag">CEPHAL PRO</span>
+                                </div>
+                                <div>
+                                    <div class="biz-card-name" id="pvName">Mohamed Imad Bousserouel</div>
+                                    <div class="biz-card-title" id="pvTitle">Manager des Achats</div>
+                                    <div class="biz-card-title" id="pvSubtitle" style="font-size: 0.72rem; opacity: 0.85;">Docteur Vétérinaire · Logipharm & Supply Chain</div>
+                                </div>
+                                <div class="biz-card-contacts">
+                                    <span id="pvPhone">📞 +213 656 43 83 60</span>
+                                    <span id="pvEmail">✉️ imadbousserouel@gmail.com</span>
+                                    <span id="pvWebsite">🌐 https://bousserouelmohamed.netlify.app</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="biz-card-wrapper">
+                            <div class="biz-card-label">
+                                <span>VERSO (85 × 55 mm)</span>
+                                <span id="previewQrLabel">QR : vCard (.vcf)</span>
+                            </div>
+                            <div id="previewVerso" class="biz-card biz-card-verso theme-dark">
+                                <div class="biz-card-company" id="pvVersoCompany">SARL DARPHARM</div>
+                                <div id="pvQrBox" class="qr-frame">
+                                    <canvas id="pvQrCanvas" width="110" height="110"></canvas>
+                                </div>
+                                <div id="pvQrCaption" style="font-size: 0.72rem; opacity: 0.85;">
+                                    Scannez pour ajouter aux contacts (.vcf)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./config.js"></script>
+    <script type="module">
+        const cfg = window.APP_CONFIG;
+        const authGate = document.getElementById("authGate");
+        const adminDashboard = document.getElementById("adminDashboard");
+        const firebaseSetupNotice = document.getElementById("firebaseSetupNotice");
+        const authMessage = document.getElementById("authMessage");
+        const passkeyUnlockBox = document.getElementById("passkeyUnlockBox");
+        const passkeyUnlockBtn = document.getElementById("passkeyUnlockBtn");
+        const registerPasskeyBtn = document.getElementById("registerPasskeyBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+
+        let fbAuth = null;
+        let fbDb = null;
+        let currentProfile = null;
+        let biometricVerified = false;
+
+        function showAlert(el, msg, type = "") {
+            el.textContent = msg;
+            el.className = `alert-box ${type}`.trim();
+            el.classList.remove("hidden-panel");
+        }
+
+        function unlockDashboard(userEmail) {
+            authGate.classList.add("hidden-panel");
+            adminDashboard.classList.remove("hidden-panel");
+            logoutBtn.classList.remove("hidden-panel");
+            if (window.PublicKeyCredential) {
+                registerPasskeyBtn.classList.remove("hidden-panel");
+            }
+            document.getElementById("adminUserEmail").textContent = `Connecté : ${userEmail}`;
+            initDashboardData();
+        }
+
+        // ------------------------------------------------------------------
+        // 1. FIREBASE AUTH + OPTIONAL WEBAUTHN / PASSKEY UNLOCK
+        // ------------------------------------------------------------------
+        async function initAuth() {
+            if (!cfg.isFirebaseConfigured()) {
+                firebaseSetupNotice.classList.remove("hidden-panel");
+                document.getElementById("loginSubmitBtn").disabled = true;
+                return;
+            }
+
+            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+            const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } =
+                await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+            const { getFirestore, doc, getDoc, setDoc } =
+                await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+            const app = initializeApp(cfg.firebase);
+            fbAuth = getAuth(app);
+            fbDb = { db: getFirestore(app), doc, getDoc, setDoc };
+
+            onAuthStateChanged(fbAuth, (user) => {
+                if (user) {
+                    const hasPasskey = Boolean(localStorage.getItem(cfg.webAuthnStorageKey));
+                    if (hasPasskey && !biometricVerified && window.PublicKeyCredential) {
+                        passkeyUnlockBox.classList.remove("hidden-panel");
+                    } else {
+                        unlockDashboard(user.email);
+                    }
+                } else {
+                    authGate.classList.remove("hidden-panel");
+                    adminDashboard.classList.add("hidden-panel");
+                    logoutBtn.classList.add("hidden-panel");
+                    registerPasskeyBtn.classList.add("hidden-panel");
+                    passkeyUnlockBox.classList.add("hidden-panel");
+                }
+            });
+
+            document.getElementById("loginForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const email = document.getElementById("loginEmail").value.trim();
+                const password = document.getElementById("loginPassword").value;
+                try {
+                    biometricVerified = true;
+                    await signInWithEmailAndPassword(fbAuth, email, password);
+                } catch (err) {
+                    biometricVerified = false;
+                    showAlert(authMessage, `Échec de connexion : ${err.message}`, "error");
+                }
+            });
+
+            logoutBtn.addEventListener("click", async () => {
+                biometricVerified = false;
+                await signOut(fbAuth);
+            });
+        }
+
+        // WebAuthn Passkey Registration (biometric quick unlock on mobile)
+        registerPasskeyBtn.addEventListener("click", async () => {
+            if (!window.PublicKeyCredential) {
+                alert("WebAuthn / Passkey n'est pas supporté sur ce navigateur.");
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                crypto.getRandomValues(userId);
+
+                const cred = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: "Portfolio Mohamed Imad Admin", id: location.hostname },
+                        user: {
+                            id: userId,
+                            name: fbAuth?.currentUser?.email || "admin@darpharm",
+                            displayName: "Mohamed Imad"
+                        },
+                        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+                        authenticatorSelection: {
+                            authenticatorAttachment: "platform",
+                            userVerification: "required"
+                        },
+                        timeout: 60000
+                    }
+                });
+                const rawId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+                localStorage.setItem(cfg.webAuthnStorageKey, rawId);
+                alert("Passkey / Empreinte activée sur cet appareil !");
+            } catch (err) {
+                alert("Impossible d'activer la Passkey : " + err.message);
+            }
+        });
+
+        passkeyUnlockBtn.addEventListener("click", async () => {
+            try {
+                const storedId = localStorage.getItem(cfg.webAuthnStorageKey);
+                const rawId = Uint8Array.from(atob(storedId), (c) => c.charCodeAt(0));
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+
+                await navigator.credentials.get({
+                    publicKey: {
+                        challenge,
+                        allowCredentials: [{ id: rawId, type: "public-key" }],
+                        userVerification: "required",
+                        timeout: 60000
+                    }
+                });
+                biometricVerified = true;
+                if (fbAuth?.currentUser) {
+                    unlockDashboard(fbAuth.currentUser.email);
+                }
+            } catch (err) {
+                showAlert(authMessage, "Vérification biométrique annulée ou échouée.", "error");
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // 2. TABS NAVIGATION
+        // ------------------------------------------------------------------
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                const target = btn.dataset.tab;
+                document.getElementById("profileModule").classList.toggle("hidden-panel", target !== "profileModule");
+                document.getElementById("cardModule").classList.toggle("hidden-panel", target !== "cardModule");
+            });
+        });
+
+        // ------------------------------------------------------------------
+        // 3. PROFILE EDITOR MODULE
+        // ------------------------------------------------------------------
+        async function initDashboardData() {
+            let data = null;
+            if (fbDb) {
+                try {
+                    const snap = await fbDb.getDoc(fbDb.doc(fbDb.db, cfg.firestoreCollection, cfg.firestoreDocId));
+                    if (snap.exists()) {
+                        data = snap.data();
+                        document.getElementById("storageBadge").textContent = "Source : Firestore";
+                    }
+                } catch (_) { /* fallback */ }
+            }
+            if (!data) {
+                const local = localStorage.getItem(cfg.localStorageKey);
+                if (local) {
+                    data = JSON.parse(local);
+                    document.getElementById("storageBadge").textContent = "Source : Aperçu local";
+                } else {
+                    const res = await fetch(cfg.dataJsonPath);
+                    data = await res.json();
+                }
+            }
+            currentProfile = data;
+            populateProfileForm(data);
+            syncCardFromProfile(data);
+        }
+
+        function populateProfileForm(d) {
+            document.getElementById("edName").value = d.name || "";
+            document.getElementById("edShortName").value = d.shortName || "";
+            document.getElementById("edRoleFr").value = d.roleFr || "";
+            document.getElementById("edRoleEn").value = d.roleEn || "";
+            document.getElementById("edCompany").value = d.company || "";
+            document.getElementById("edLocation").value = d.location || "";
+            document.getElementById("edStatusFr").value = d.statusFr || "";
+            document.getElementById("edStatusEn").value = d.statusEn || "";
+            document.getElementById("edEmail").value = d.email || "";
+            document.getElementById("edPhone").value = d.phone || "";
+            document.getElementById("edWebsite").value = d.website || "";
+            document.getElementById("edLinkedin").value = d.linkedin || "";
+            document.getElementById("edBioFr").value = d.bioFr || "";
+            document.getElementById("edBioEn").value = d.bioEn || "";
+            renderProjectsEditor(d.projects || []);
+        }
+
+        function renderProjectsEditor(projects) {
+            const list = document.getElementById("projectsEditorList");
+            list.innerHTML = "";
+            projects.forEach((p, idx) => {
+                const item = document.createElement("div");
+                item.className = "project-editor-card";
+                item.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <strong>Projet #${idx + 1}</strong>
+                        <button type="button" class="btn-danger" data-remove-idx="${idx}">Supprimer</button>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Catégorie</label>
+                            <select class="form-control proj-cat">
+                                <option value="supply" ${p.category === "supply" ? "selected" : ""}>Supply Chain & ERP</option>
+                                <option value="python" ${p.category === "python" ? "selected" : ""}>Python & Data</option>
+                                <option value="web" ${p.category === "web" ? "selected" : ""}>Web & Design</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Badge</label>
+                            <input type="text" class="form-control proj-badge" value="${(p.badgeFr || "").replace(/"/g, "&quot;")}">
+                        </div>
+                        <div class="form-group">
+                            <label>Titre (FR)</label>
+                            <input type="text" class="form-control proj-title" value="${(p.titleFr || "").replace(/"/g, "&quot;")}">
+                        </div>
+                        <div class="form-group">
+                            <label>Tags (séparés par virgule)</label>
+                            <input type="text" class="form-control proj-tags" value="${(p.tags || []).join(", ").replace(/"/g, "&quot;")}">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Description (FR)</label>
+                        <textarea class="form-control proj-desc">${p.descFr || ""}</textarea>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+
+            list.querySelectorAll("[data-remove-idx]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const idx = Number(btn.dataset.removeIdx);
+                    currentProfile.projects.splice(idx, 1);
+                    renderProjectsEditor(currentProfile.projects);
+                });
+            });
+        }
+
+        document.getElementById("addProjectBtn").addEventListener("click", () => {
+            currentProfile.projects = currentProfile.projects || [];
+            currentProfile.projects.push({
+                id: "proj-" + Date.now(),
+                category: "supply",
+                badgeFr: "Nouveau Projet",
+                badgeEn: "New Project",
+                titleFr: "Titre du projet",
+                titleEn: "Project Title",
+                descFr: "Description courte du projet.",
+                descEn: "Short project description.",
+                tags: ["Logipharm", "Python"]
+            });
+            renderProjectsEditor(currentProfile.projects);
+        });
+
+        function collectProfileFromForm() {
+            const projCards = document.querySelectorAll(".project-editor-card");
+            const projects = Array.from(projCards).map((card, i) => {
+                const existing = (currentProfile.projects && currentProfile.projects[i]) || {};
+                const titleFr = card.querySelector(".proj-title").value.trim();
+                const descFr = card.querySelector(".proj-desc").value.trim();
+                const badgeFr = card.querySelector(".proj-badge").value.trim();
+                return {
+                    ...existing,
+                    id: existing.id || `proj-${i + 1}`,
+                    category: card.querySelector(".proj-cat").value,
+                    badgeFr,
+                    badgeEn: existing.badgeEn || badgeFr,
+                    titleFr,
+                    titleEn: existing.titleEn || titleFr,
+                    descFr,
+                    descEn: existing.descEn || descFr,
+                    tags: card.querySelector(".proj-tags").value.split(",").map((s) => s.trim()).filter(Boolean)
+                };
+            });
+
+            return {
+                ...currentProfile,
+                name: document.getElementById("edName").value.trim(),
+                shortName: document.getElementById("edShortName").value.trim(),
+                roleFr: document.getElementById("edRoleFr").value.trim(),
+                roleEn: document.getElementById("edRoleEn").value.trim(),
+                company: document.getElementById("edCompany").value.trim(),
+                location: document.getElementById("edLocation").value.trim(),
+                statusFr: document.getElementById("edStatusFr").value.trim(),
+                statusEn: document.getElementById("edStatusEn").value.trim(),
+                email: document.getElementById("edEmail").value.trim(),
+                phone: document.getElementById("edPhone").value.trim(),
+                website: document.getElementById("edWebsite").value.trim(),
+                linkedin: document.getElementById("edLinkedin").value.trim(),
+                bioFr: document.getElementById("edBioFr").value.trim(),
+                bioEn: document.getElementById("edBioEn").value.trim(),
+                projects
+            };
+        }
+
+        document.getElementById("saveFirestoreBtn").addEventListener("click", async () => {
+            const updated = collectProfileFromForm();
+            currentProfile = updated;
+            localStorage.setItem(cfg.localStorageKey, JSON.stringify(updated));
+            const statusEl = document.getElementById("profileStatusMsg");
+
+            if (fbDb) {
+                try {
+                    await fbDb.setDoc(fbDb.doc(fbDb.db, cfg.firestoreCollection, cfg.firestoreDocId), updated);
+                    showAlert(statusEl, "Profil sauvegardé dans Firestore et aperçu local mis à jour !", "success");
+                    return;
+                } catch (err) {
+                    showAlert(statusEl, "Aperçu local sauvegardé, mais erreur Firestore : " + err.message, "error");
+                    return;
+                }
+            }
+            showAlert(statusEl, "Aperçu local mis à jour ! Exportez data.json pour déployer sur Netlify.", "success");
+        });
+
+        document.getElementById("exportDataJsonBtn").addEventListener("click", () => {
+            const updated = collectProfileFromForm();
+            const blob = new Blob([JSON.stringify(updated, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "data.json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("resetLocalBtn").addEventListener("click", () => {
+            localStorage.removeItem(cfg.localStorageKey);
+            initDashboardData();
+            showAlert(document.getElementById("profileStatusMsg"), "Aperçu local réinitialisé.", "success");
+        });
+
+        // ------------------------------------------------------------------
+        // 4. CEPHAL BUSINESS CARD GENERATOR (LIVE PREVIEW + 300 DPI PNG/PDF)
+        // ------------------------------------------------------------------
+        const bcInputs = ["bcName", "bcTitle", "bcSubtitle", "bcCompany", "bcPhone", "bcEmail", "bcWebsite", "bcQrEnabled", "bcQrMode", "bcTheme"];
+
+        function syncCardFromProfile(d) {
+            if (!d) return;
+            document.getElementById("bcName").value = d.name || "Mohamed Imad Bousserouel";
+            document.getElementById("bcCompany").value = d.company || "SARL Darpharm";
+            document.getElementById("bcPhone").value = d.phone || "+213 656 43 83 60";
+            document.getElementById("bcEmail").value = d.email || "imadbousserouel@gmail.com";
+            document.getElementById("bcWebsite").value = d.website || cfg.siteUrl;
+            updateCardPreview();
+        }
+
+        function getCardState() {
+            return {
+                name: document.getElementById("bcName").value.trim(),
+                title: document.getElementById("bcTitle").value.trim(),
+                subtitle: document.getElementById("bcSubtitle").value.trim(),
+                company: document.getElementById("bcCompany").value.trim() || "SARL Darpharm",
+                phone: document.getElementById("bcPhone").value.trim(),
+                email: document.getElementById("bcEmail").value.trim(),
+                website: document.getElementById("bcWebsite").value.trim(),
+                qrEnabled: document.getElementById("bcQrEnabled").checked,
+                qrMode: document.getElementById("bcQrMode").value,
+                theme: document.getElementById("bcTheme").value
+            };
+        }
+
+        function buildQrPayload(state) {
+            if (state.qrMode === "url") {
+                return state.website || cfg.siteUrl;
+            }
+            return [
+                "BEGIN:VCARD",
+                "VERSION:3.0",
+                `FN:${state.name}`,
+                `ORG:${state.company}`,
+                `TITLE:${state.title}`,
+                `TEL;TYPE=CELL:${state.phone.replace(/\s+/g, "")}`,
+                `EMAIL:${state.email}`,
+                `URL:${state.website}`,
+                "END:VCARD"
+            ].join("\r\n");
+        }
+
+        function drawQrToCanvas(canvas, payload, sizePx) {
+            const qr = window.qrcode(0, "M");
+            qr.addData(payload);
+            qr.make();
+            const count = qr.getModuleCount();
+            const ctx = canvas.getContext("2d");
+            canvas.width = sizePx;
+            canvas.height = sizePx;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, sizePx, sizePx);
+
+            const margin = Math.floor(sizePx * 0.06);
+            const cell = (sizePx - margin * 2) / count;
+            ctx.fillStyle = "#050811";
+            for (let r = 0; r < count; r++) {
+                for (let c = 0; c < count; c++) {
+                    if (qr.isDark(r, c)) {
+                        ctx.fillRect(
+                            Math.floor(margin + c * cell),
+                            Math.floor(margin + r * cell),
+                            Math.ceil(cell),
+                            Math.ceil(cell)
+                        );
+                    }
+                }
+            }
+        }
+
+        function updateCardPreview() {
+            const s = getCardState();
+            const recto = document.getElementById("previewRecto");
+            const verso = document.getElementById("previewVerso");
+            const isDark = s.theme === "dark";
+
+            recto.className = `biz-card ${isDark ? "theme-dark" : "theme-light"}`;
+            verso.className = `biz-card biz-card-verso ${isDark ? "theme-dark" : "theme-light"}`;
+
+            document.getElementById("previewThemeLabel").textContent = isDark ? "Dark Glassmorphism" : "Claire (Impression)";
+            document.getElementById("pvCompany").textContent = s.company.toUpperCase();
+            document.getElementById("pvVersoCompany").textContent = s.company.toUpperCase();
+            document.getElementById("pvName").textContent = s.name;
+            document.getElementById("pvTitle").textContent = s.title;
+            document.getElementById("pvSubtitle").textContent = s.subtitle;
+            document.getElementById("pvPhone").textContent = `📞 ${s.phone}`;
+            document.getElementById("pvEmail").textContent = `✉️ ${s.email}`;
+            document.getElementById("pvWebsite").textContent = `🌐 ${s.website}`;
+
+            const qrBox = document.getElementById("pvQrBox");
+            const qrCaption = document.getElementById("pvQrCaption");
+            const qrLabel = document.getElementById("previewQrLabel");
+
+            if (s.qrEnabled) {
+                qrBox.style.display = "inline-flex";
+                const payload = buildQrPayload(s);
+                drawQrToCanvas(document.getElementById("pvQrCanvas"), payload, 120);
+                qrCaption.textContent = s.qrMode === "vcard"
+                    ? "Scannez pour ajouter aux contacts (.vcf)"
+                    : "Scannez pour visiter le portfolio";
+                qrLabel.textContent = s.qrMode === "vcard" ? "QR : vCard (.vcf)" : "QR : Portfolio URL";
+            } else {
+                qrBox.style.display = "none";
+                qrCaption.textContent = s.website || s.email;
+                qrLabel.textContent = "QR : Désactivé";
+            }
+        }
+
+        bcInputs.forEach((id) => {
+            const el = document.getElementById(id);
+            el.addEventListener("input", updateCardPreview);
+            el.addEventListener("change", updateCardPreview);
+        });
+
+        // High-DPI 300 DPI Renderer (85x55 mm -> 1004 x 650 px)
+        function renderCardHighRes(side) {
+            const s = getCardState();
+            const isDark = s.theme === "dark";
+            const W = 1004;
+            const H = 650;
+            const canvas = document.createElement("canvas");
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext("2d");
+
+            // Background
+            if (isDark) {
+                const bg = ctx.createLinearGradient(0, 0, W, H);
+                bg.addColorStop(0, "#060b18");
+                bg.addColorStop(1, "#0f172a");
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const g1 = ctx.createRadialGradient(140, 120, 10, 140, 120, 380);
+                g1.addColorStop(0, "rgba(56, 189, 248, 0.25)");
+                g1.addColorStop(1, "transparent");
+                ctx.fillStyle = g1;
+                ctx.fillRect(0, 0, W, H);
+
+                const g2 = ctx.createRadialGradient(880, 540, 10, 880, 540, 360);
+                g2.addColorStop(0, "rgba(16, 185, 129, 0.22)");
+                g2.addColorStop(1, "transparent");
+                ctx.fillStyle = g2;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+                ctx.lineWidth = 4;
+                ctx.strokeRect(2, 2, W - 4, H - 4);
+            } else {
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = "#0284c7";
+                ctx.fillRect(0, 0, W, 12);
+                ctx.fillStyle = "#10b981";
+                ctx.fillRect(0, H - 10, W, 10);
+            }
+
+            if (side === "recto") {
+                // Header
+                ctx.fillStyle = isDark ? "#38bdf8" : "#0284c7";
+                ctx.font = "800 26px Inter, sans-serif";
+                ctx.fillText(s.company.toUpperCase(), 64, 88);
+
+                ctx.fillStyle = isDark ? "#6ee7b7" : "#047857";
+                ctx.font = "700 20px Inter, sans-serif";
+                ctx.textAlign = "right";
+                ctx.fillText("CEPHAL PRO", W - 64, 86);
+                ctx.textAlign = "left";
+
+                // Name & Title
+                ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
+                ctx.font = "800 44px Inter, sans-serif";
+                ctx.fillText(s.name, 64, 240);
+
+                ctx.fillStyle = isDark ? "#94a3b8" : "#334155";
+                ctx.font = "600 30px Inter, sans-serif";
+                ctx.fillText(s.title, 64, 294);
+
+                ctx.fillStyle = isDark ? "#cbd5e1" : "#64748b";
+                ctx.font = "500 22px Inter, sans-serif";
+                ctx.fillText(s.subtitle, 64, 336);
+
+                // Divider
+                ctx.strokeStyle = isDark ? "rgba(255,255,255,0.12)" : "#e2e8f0";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(64, 415);
+                ctx.lineTo(W - 64, 415);
+                ctx.stroke();
+
+                // Contacts
+                ctx.fillStyle = isDark ? "#e2e8f0" : "#1e293b";
+                ctx.font = "500 24px Inter, sans-serif";
+                ctx.fillText(`Tél : ${s.phone}`, 64, 470);
+                ctx.fillText(`Email : ${s.email}`, 64, 515);
+                ctx.fillText(`Web : ${s.website}`, 64, 560);
+            } else {
+                // Verso
+                ctx.textAlign = "center";
+                ctx.fillStyle = isDark ? "#38bdf8" : "#0284c7";
+                ctx.font = "800 30px Inter, sans-serif";
+                ctx.fillText(s.company.toUpperCase(), W / 2, 110);
+
+                if (s.qrEnabled) {
+                    const qrSize = 290;
+                    const qrCanvas = document.createElement("canvas");
+                    drawQrToCanvas(qrCanvas, buildQrPayload(s), qrSize);
+                    const boxPad = 18;
+                    const bx = (W - (qrSize + boxPad * 2)) / 2;
+                    const by = 150;
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(bx, by, qrSize + boxPad * 2, qrSize + boxPad * 2);
+                    if (!isDark) {
+                        ctx.strokeStyle = "#cbd5e1";
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(bx, by, qrSize + boxPad * 2, qrSize + boxPad * 2);
+                    }
+                    ctx.drawImage(qrCanvas, bx + boxPad, by + boxPad);
+
+                    ctx.fillStyle = isDark ? "#cbd5e1" : "#334155";
+                    ctx.font = "600 24px Inter, sans-serif";
+                    ctx.fillText(
+                        s.qrMode === "vcard" ? "Scannez pour ajouter aux contacts (.vcf)" : "Scannez pour visiter le portfolio",
+                        W / 2,
+                        535
+                    );
+                } else {
+                    ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
+                    ctx.font = "700 36px Inter, sans-serif";
+                    ctx.fillText(s.name, W / 2, 300);
+                    ctx.fillStyle = isDark ? "#94a3b8" : "#475569";
+                    ctx.font = "500 26px Inter, sans-serif";
+                    ctx.fillText(s.website || s.email, W / 2, 355);
+                }
+                ctx.textAlign = "left";
+            }
+            return canvas;
+        }
+
+        function downloadCanvasPng(canvas, filename) {
+            const url = canvas.toDataURL("image/png");
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        document.getElementById("exportPngRectoBtn").addEventListener("click", () => {
+            downloadCanvasPng(renderCardHighRes("recto"), "Carte_CEPHAL_Recto_HD.png");
+        });
+
+        document.getElementById("exportPngVersoBtn").addEventListener("click", () => {
+            downloadCanvasPng(renderCardHighRes("verso"), "Carte_CEPHAL_Verso_HD.png");
+        });
+
+        document.getElementById("exportPdfCardBtn").addEventListener("click", () => {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: [85, 55] });
+            const rectoUrl = renderCardHighRes("recto").toDataURL("image/png");
+            const versoUrl = renderCardHighRes("verso").toDataURL("image/png");
+
+            pdf.addImage(rectoUrl, "PNG", 0, 0, 85, 55);
+            pdf.addPage([85, 55], "landscape");
+            pdf.addImage(versoUrl, "PNG", 0, 0, 85, 55);
+            pdf.save("Carte_Visite_CEPHAL_85x55mm.pdf");
+        });
+
+        // Init
+        updateCardPreview();
+        initAuth();
+    </script>
+</body>
+</html>
